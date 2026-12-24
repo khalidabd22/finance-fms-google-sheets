@@ -53,22 +53,22 @@ var MODES = ['Bank transfer', 'UPI', 'Cheque', 'Cash', 'Card'];
 var CHANNELS = ['Call', 'WhatsApp', 'Email', 'Visit'];
 var RESULTS = ['Promised to pay', 'Call later', 'No answer', 'Dispute'];
 var DOC_TYPES = ['Invoice', 'Bill', 'PO', 'Delivery proof', 'Payment proof', 'Other'];
-var CHECKS = ['Bill matches the PO or work order', 'Goods or service received', 'Rate, quantity and tax are correct', 'Original bill is available'];
+var CHECKS = ['The bill matches the purchase order or work order', 'The goods or services have been received', 'The rate, quantity and tax are correct', 'The original bill is available'];
 var AR_OPEN = ['Open', 'Disputed'];
 var AP_OPEN = ['Open', 'On Hold'];
 var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Days past the due date: name, from, to
-var AGE = [['Not due yet', -99999, 0], ['1 to 30 days', 1, 30], ['31 to 60 days', 31, 60], ['61 to 90 days', 61, 90], ['Over 90 days', 91, 99999]];
+var AGE = [['Not yet due', -99999, 0], ['1 to 30 days', 1, 30], ['31 to 60 days', 31, 60], ['61 to 90 days', 61, 90], ['Over 90 days', 91, 99999]];
 
 var DEFAULT_SETTINGS = [
-  ['Company_Name', 'My Company', 'Shown in the web app and in e-mails'],
+  ['Company_Name', 'My Company', 'Displayed in the web app and in emails'],
   ['Weekly_Off', 'Sunday', 'Day names, separated by commas'],
-  ['Final_Approval_Above', '100000', 'Bills above this amount need a second approval'],
-  ['Separate_People', 'Yes', 'Yes: one person cannot enter, verify, approve and pay the same bill. ADMIN can, but it is logged'],
-  ['Auto_Reminder', 'No', 'Yes: payment reminders go to customers by e-mail every morning, without anyone pressing a button'],
-  ['Reminder_Before_Days', '3', 'First e-mail this many days before the due date'],
-  ['Reminder_Every_Days', '7', 'Gap between two e-mails for a late invoice'],
-  ['Session_Hours', '6', 'Login ends after this many hours (1 to 6)']
+  ['Final_Approval_Above', '100000', 'Bills above this amount require final approval'],
+  ['Separate_People', 'Yes', 'Yes: one person cannot enter, verify, approve and pay the same bill. An ADMIN can override this, and the override is logged'],
+  ['Auto_Reminder', 'No', 'Yes: payment reminders are emailed to customers automatically each morning'],
+  ['Reminder_Before_Days', '3', 'Number of days before the due date to send the first email'],
+  ['Reminder_Every_Days', '7', 'Number of days between emails for an overdue invoice'],
+  ['Session_Hours', '6', 'Session duration in hours (1 to 6)']
 ];
 
 /* ===================== 2. CALCULATIONS (no Google services) ===================== */
@@ -93,7 +93,7 @@ function addWorkingDays_(ymd, n, cal) {
     d = addDays_(d, 1);
     if (n > 0 && isWorkingDay_(d, cal)) n--;
   }
-  throw new Error('Weekly_Off or Holidays leave no working days');
+  throw new Error('The weekly days off and holidays leave no working days');
 }
 /** Calendar days late. Early or on time is 0. */
 function delay_(planned, actual) { return planned && actual ? Math.max(0, daysBetween_(planned, actual)) : 0; }
@@ -300,7 +300,7 @@ function withLock_(work) {
 function text_(v, label, max, optional) {
   v = v === null || v === undefined ? '' : String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim();
   if (!v && !optional) fail_(label + ' is required');
-  if (v.length > (max || 200)) fail_(label + ' is too long (maximum ' + (max || 200) + ' letters)');
+  if (v.length > (max || 200)) fail_(label + ' is too long (maximum ' + (max || 200) + ' characters)');
   return v;
 }
 function number_(v, label, min, max) {
@@ -333,7 +333,7 @@ var START_PASSWORD = '1234';
  */
 function requireOwner_() {
   var active = Session.getActiveUser().getEmail(), effective = Session.getEffectiveUser().getEmail();
-  if (!active || active !== effective) throw new Error('Only the sheet owner can do this.');
+  if (!active || active !== effective) throw new Error('Only the sheet owner can perform this action.');
 }
 /** Scheduled functions accept only a call that comes from a real trigger of this project. */
 function requireTrigger_(e) {
@@ -366,18 +366,18 @@ function endSessions_(uid) {
 }
 function checkNewPassword_(uid, p) {
   p = String(p || '');
-  if (p.length < 6 || p.length > 100) fail_('Password must have at least 6 characters');
-  if (p.toLowerCase().indexOf(uid.toLowerCase()) >= 0) fail_('Password must not contain the user ID');
-  if (/^(.)\1+$/.test(p) || /password|qwerty|12345|54321/i.test(p)) fail_('This password is too easy to guess');
+  if (p.length < 6 || p.length > 100) fail_('The password must contain at least 6 characters');
+  if (p.toLowerCase().indexOf(uid.toLowerCase()) >= 0) fail_('The password must not contain the user ID');
+  if (/^(.)\1+$/.test(p) || /password|qwerty|12345|54321/i.test(p)) fail_('This password is too easy to guess. Please choose a stronger one');
   return p;
 }
 
 function login_(p) {
   var uid = String(p.user || '').trim().toLowerCase().slice(0, 60);
   var password = String(p.password || '').slice(0, 200);
-  if (!uid || !password) fail_('Enter user ID and password');
-  var cache = CacheService.getScriptCache(), wrong = 'Wrong user ID or password';
-  var tooMany = 'Too many wrong attempts. Try again after ' + LOCK_MINUTES + ' minutes.';
+  if (!uid || !password) fail_('Please enter your user ID and password');
+  var cache = CacheService.getScriptCache(), wrong = 'Incorrect user ID or password';
+  var tooMany = 'Too many unsuccessful attempts. Please try again after ' + LOCK_MINUTES + ' minutes.';
   // The attempt is counted before the password is checked, so parallel guesses cannot pass the limit.
   var cred = withLock_(function () {
     var c = getCred_(uid);
@@ -419,9 +419,9 @@ function login_(p) {
 function sessionUser_(token) {
   var raw = token && CacheService.getScriptCache().get('sess:' + sha256_(String(token)));
   var s = raw ? JSON.parse(raw) : null, cred = s && getCred_(s.uid);
-  if (!s || s.exp < Date.now() || !cred || cred.version !== s.version) fail_('Please log in again', 'LOGIN');
+  if (!s || s.exp < Date.now() || !cred || cred.version !== s.version) fail_('Your session has expired. Please sign in again', 'LOGIN');
   var user = read_('Users').filter(function (u) { return u.User_ID === s.uid; })[0];
-  if (!user || user.Active !== 'Yes' || ROLES.indexOf(user.Role) < 0) fail_('Please log in again', 'LOGIN');
+  if (!user || user.Active !== 'Yes' || ROLES.indexOf(user.Role) < 0) fail_('Your session has expired. Please sign in again', 'LOGIN');
   user.mustChange = cred.must;
   user.start = cred.start;
   return user;
@@ -430,13 +430,13 @@ function sessionUser_(token) {
 /* --- who may do what --- */
 // The admin ticks these for each user. The first list is pages, the second is powers.
 var PAGE_PERMS = [
-  ['dashboard', 'Dashboard'], ['followup', 'Follow-ups'], ['invoices', 'Invoices'], ['receipts', 'Money Received'], ['customers', 'Customers'], ['ageing', 'Ageing Report'],
+  ['dashboard', 'Dashboard'], ['followup', 'Follow-ups'], ['invoices', 'Invoices'], ['receipts', 'Receipts'], ['customers', 'Customers'], ['ageing', 'Ageing Report'],
   ['bills', 'Vendor Bills'], ['verify', 'Bill Verification'], ['approve', 'Bill Approval'], ['payments', 'Payment Release'], ['vendors', 'Vendors'],
   ['cashplan', 'Cash Plan'], ['documents', 'Documents'], ['team', 'Team Report']
 ];
 var POWER_PERMS = [
-  ['addinvoice', 'Add invoices'], ['receive', 'Enter money received'], ['allcust', 'See customers of other people too'], ['addbill', 'Add vendor bills'],
-  ['final', 'Final approval of big bills'], ['reverse', 'Reverse entries, cancel and write off']
+  ['addinvoice', 'Create invoices'], ['receive', 'Record Receipt'], ['allcust', 'View all customers'], ['addbill', 'Create vendor bills'],
+  ['final', 'Give final approval for high-value bills'], ['reverse', 'Reverse entries, cancel and write off']
 ];
 var PERMS = PAGE_PERMS.concat(POWER_PERMS).map(function (p) { return p[0]; });
 var ROLE_PERMS = {
@@ -473,7 +473,7 @@ var ACCESS = {
   followups: need_('followup'), followSave: need_('followup'), reminder: need_('followup'), reminderSend: need_('followup'),
   invoices: need_('invoices'), invoice: AR_VIEW, invoiceSave: need_('addinvoice'), invoiceMove: AR_VIEW,
   receipts: need_('receipts'), receiptSave: need_('receive'), receiptReverse: need_('reverse'), openInvoices: need_('receive'),
-  customers: need_('customers', 'addinvoice'), customerSave: need_('customers'),
+  customers: need_('customers', 'addinvoice'), statement: need_('customers'), customerSave: need_('customers'),
   bills: AP_VIEW, bill: AP_VIEW, billSave: need_('addbill'), billMove: AP_VIEW, paymentSave: need_('payments'), paymentReverse: need_('reverse'),
   vendors: need_('vendors', 'addbill'), vendorSave: need_('vendors'), vendorBank: need_('vendors'),
   documents: need_('documents'), docUpload: need_('documents'), docGet: need_('documents'),
@@ -522,14 +522,16 @@ function timeline_(id) {
 /* --- customers --- */
 function customers_(u) {
   var bal = {}, late = {}, t = today_();
+  var mine = {};
   read_('Invoices').forEach(function (i) {
+    (mine[i.Customer_ID] = mine[i.Customer_ID] || []).push(i);
     if (AR_OPEN.indexOf(i.Status) < 0) return;
     bal[i.Customer_ID] = (bal[i.Customer_ID] || 0) + i.Balance;
     if (i.Due_Date < t) late[i.Customer_ID] = (late[i.Customer_ID] || 0) + i.Balance;
   });
   return {
     rows: read_('Customers').filter(function (c) { return ownsCustomer_(u, c); }).map(function (c) {
-      return { id: c.Customer_ID, name: c.Name, contact: c.Contact, phone: c.Phone, email: c.Email, days: c.Credit_Days, limit: c.Credit_Limit, owner: c.Owner, active: c.Active === 'Yes', balance: round2_(bal[c.Customer_ID] || 0), late: round2_(late[c.Customer_ID] || 0) };
+      return { id: c.Customer_ID, name: c.Name, contact: c.Contact, phone: c.Phone, email: c.Email, days: c.Credit_Days, limit: c.Credit_Limit, owner: c.Owner, active: c.Active === 'Yes', balance: round2_(bal[c.Customer_ID] || 0), late: round2_(late[c.Customer_ID] || 0), rating: rating_(mine[c.Customer_ID] || []) };
     }),
     people: may_(u, 'allcust') ? read_('Users').filter(function (x) { return x.Active === 'Yes'; }).map(function (x) { return { id: x.User_ID, name: x.Name }; }) : [{ id: u.User_ID, name: u.Name }]
   };
@@ -552,7 +554,7 @@ function customerSave_(u, p) {
   contact_(o, p);
   o.Credit_Days = Math.round(number_(p.days, 'Credit days', 0, 365));
   o.Credit_Limit = p.limit === '' || p.limit === undefined ? '' : number_(p.limit, 'Credit limit', 0, 1e12);
-  o.Owner = may_(u, 'allcust') ? find_(read_('Users'), 'User_ID', p.owner, 'Follow-up person').User_ID : u.User_ID;
+  o.Owner = may_(u, 'allcust') ? find_(read_('Users'), 'User_ID', p.owner, 'Account owner').User_ID : u.User_ID;
   o.Active = p.id && !p.active ? 'No' : 'Yes';
   if (p.id) {
     save_('Customers', o);
@@ -562,6 +564,38 @@ function customerSave_(u, p) {
   } else { o.Customer_ID = nextId_('C'); append_('Customers', o); }
   log_(u.User_ID, p.id ? 'CUSTOMER_CHANGED' : 'CUSTOMER_ADDED', o.Customer_ID, o.Name);
   return { id: o.Customer_ID };
+}
+
+/** Payment rating: average days late over paid invoices and open overdue invoices. A: up to 3, B: up to 15, C: up to 30, D: more. */
+function rating_(list) {
+  var t = today_(), days = list.filter(function (i) { return (i.Status === 'Paid' && i.Closed_On) || (AR_OPEN.indexOf(i.Status) >= 0 && i.Due_Date < t); }).map(function (i) { return delay_(i.Due_Date, i.Status === 'Paid' ? i.Closed_On : t); });
+  if (!days.length) return { grade: 'New', days: null };
+  var avg = Math.round(days.reduce(function (a, d) { return a + d; }, 0) / days.length);
+  return { grade: avg <= 3 ? 'A' : avg <= 15 ? 'B' : avg <= 30 ? 'C' : 'D', days: avg };
+}
+/** Statement of account: every invoice, receipt and write-off of one customer with a running balance. */
+function statement_(u, p) {
+  var c = find_(read_('Customers'), 'Customer_ID', p.id, 'Customer');
+  if (!ownsCustomer_(u, c)) fail_('Customer not found', 'NOT_FOUND');
+  var all = read_('Invoices').filter(function (i) { return i.Customer_ID === c.Customer_ID; }), list = all.filter(function (i) { return i.Status !== 'Cancelled'; }), no = {}, rows = [];
+  list.forEach(function (i) {
+    no[i.Invoice_ID] = i.Invoice_No;
+    rows.push({ date: i.Invoice_Date, rank: 0, type: 'Invoice', ref: i.Invoice_No, invoice: i.Invoice_ID, debit: i.Amount, credit: 0 });
+    if (i.Status === 'Written Off') rows.push({ date: i.Closed_On, rank: 2, type: 'Write-off', ref: i.Invoice_No, invoice: i.Invoice_ID, debit: 0, credit: round2_(i.Amount - (i.Received || 0)) });
+  });
+  read_('Receipts').forEach(function (r) {
+    if (r.Status !== 'Active' || !has_(no, r.Invoice_ID)) return;
+    rows.push({ date: r.Date, rank: 1, type: r.TDS ? 'Receipt (including TDS)' : 'Receipt', ref: no[r.Invoice_ID] + (r.Reference ? ' / ' + r.Reference : ''), invoice: r.Invoice_ID, debit: 0, credit: round2_(r.Amount + (Number(r.TDS) || 0)) });
+  });
+  rows.sort(function (a, b) { return a.date === b.date ? a.rank - b.rank : a.date < b.date ? -1 : 1; });
+  var bal = 0;
+  rows.forEach(function (r) { bal = round2_(bal + r.debit - r.credit); r.balance = bal; delete r.rank; });
+  var open = list.filter(function (i) { return AR_OPEN.indexOf(i.Status) >= 0; }), t = today_();
+  return {
+    company: settings_().Company_Name, date: t, name: c.Name, contact: c.Contact, phone: c.Phone, email: c.Email, days: c.Credit_Days, limit: c.Credit_Limit, rating: rating_(all),
+    invoiced: sum_(rows, 'debit'), credited: sum_(rows, 'credit'), balance: sum_(open, 'Balance'), late: sum_(open.filter(function (i) { return i.Due_Date < t; }), 'Balance'),
+    age: AGE.map(function (a) { return a[0]; }), ages: ageRow_(open, t), rows: rows
+  };
 }
 
 /* --- invoices --- */
@@ -589,9 +623,9 @@ function invoice_(u, p) {
   o.docs = docsOf_(u, i.Invoice_ID);
   o.moves = [];
   if (open) {
-    if (i.Stage === 'Send Invoice') o.moves.push(['sent', 'Invoice sent']);
-    if (i.Stage === 'Customer Confirmation') o.moves.push(['confirmed', 'Customer confirmed']);
-    if (i.Status === 'Disputed') o.moves.push(['resolve', 'Dispute solved']);
+    if (i.Stage === 'Send Invoice') o.moves.push(['sent', 'Mark as sent']);
+    if (i.Stage === 'Customer Confirmation') o.moves.push(['confirmed', 'Confirm with customer']);
+    if (i.Status === 'Disputed') o.moves.push(['resolve', 'Resolve dispute']);
     if (may_(u, 'reverse')) { if (i.Received) o.moves.push(['writeoff', 'Write off balance']); else o.moves.push(['cancel', 'Cancel invoice'], ['writeoff', 'Write off balance']); }
   }
   return o;
@@ -609,12 +643,12 @@ function invoiceSave_(u, p) {
   append_('Invoices', i);
   log_(u.User_ID, 'INVOICE_ADDED', i.Invoice_ID, no + ', ' + c.Name + ', ' + amount);
   var total = sum_(read_('Invoices').filter(function (x) { return x.Customer_ID === c.Customer_ID && AR_OPEN.indexOf(x.Status) >= 0; }), 'Balance');
-  return { id: i.Invoice_ID, warning: c.Credit_Limit && total > c.Credit_Limit ? 'Saved, but this customer is now above the credit limit' : '' };
+  return { id: i.Invoice_ID, warning: c.Credit_Limit && total > c.Credit_Limit ? 'Changes saved. Note: this customer has now exceeded the credit limit' : '' };
 }
 function invoiceMove_(u, p) {
   var i = getInvoice_(u, p.id), t = today_(), note = '';
   if (AR_OPEN.indexOf(i.Status) < 0) fail_('This invoice is already ' + i.Status.toLowerCase(), 'CHANGED');
-  function at(stage) { if (i.Stage !== stage) fail_('This invoice is now at "' + i.Stage + '". Refresh the page.', 'CHANGED'); }
+  function at(stage) { if (i.Stage !== stage) fail_('This invoice is now at "' + i.Stage + '". Please refresh the page.', 'CHANGED'); }
   if (p.move === 'sent') {
     at('Send Invoice'); note = text_(p.note, 'Note', 300, true);
     closeStep_(i.Invoice_ID, 'Done', u.User_ID, note); openStep_('AR', i, i.Invoice_ID, 'Customer Confirmation');
@@ -624,11 +658,11 @@ function invoiceMove_(u, p) {
     closeStep_(i.Invoice_ID, 'Done', u.User_ID, note); openStep_('AR', i, i.Invoice_ID, 'Collection', i.Due_Date);
     i.Next_Follow_Up = i.Due_Date > t ? i.Due_Date : t;
   } else if (p.move === 'resolve') {
-    if (i.Status !== 'Disputed') fail_('This invoice has no dispute'); note = text_(p.reason, 'How it was solved', 300);
+    if (i.Status !== 'Disputed') fail_('This invoice is not under dispute'); note = text_(p.reason, 'Resolution details', 300);
     i.Status = 'Open'; i.Next_Follow_Up = t;
   } else if (p.move === 'cancel' || p.move === 'writeoff') {
-    if (!may_(u, 'reverse')) fail_('You do not have permission for this', 'DENIED');
-    if (p.move === 'cancel' && i.Received) fail_('Money is already received on this invoice. Reverse it first.');
+    if (!may_(u, 'reverse')) fail_('You do not have permission to perform this action', 'DENIED');
+    if (p.move === 'cancel' && i.Received) fail_('A payment has already been received against this invoice. Please reverse it first.');
     note = text_(p.reason, 'Reason', 300);
     var word = p.move === 'cancel' ? 'Cancelled' : 'Written Off';
     if (p.move === 'writeoff') note += ' (amount ' + i.Balance + ')';
@@ -656,11 +690,11 @@ function followups_(u) {
 function collectable_(u, id) {
   var i = getInvoice_(u, id);
   if (AR_OPEN.indexOf(i.Status) < 0) fail_('This invoice is already ' + i.Status.toLowerCase(), 'CHANGED');
-  if (i.Stage === 'Send Invoice') fail_('Mark the invoice as sent first');
+  if (i.Stage === 'Send Invoice') fail_('The invoice must be marked as sent first');
   return i;
 }
 function followSave_(u, p) {
-  var i = collectable_(u, p.id), result = choice_(p.result, RESULTS, 'Result'), channel = choice_(p.channel, CHANNELS, 'How'), note = text_(p.note, 'Note', 300, result === 'No answer' || result === 'Promised to pay'), next, amount = '';
+  var i = collectable_(u, p.id), result = choice_(p.result, RESULTS, 'Result'), channel = choice_(p.channel, CHANNELS, 'Channel'), note = text_(p.note, 'Note', 300, result === 'No answer' || result === 'Promised to pay'), next, amount = '';
   if (result === 'Promised to pay') {
     next = future_(p.next, 'Promised date');
     amount = p.amount === '' || p.amount === undefined ? i.Balance : round2_(number_(p.amount, 'Promised amount', 0.01, i.Balance));
@@ -678,9 +712,9 @@ function reminderText_(i, c, from) {
   var company = settings_().Company_Name, days = delay_(i.Due_Date, today_());
   function dmy(d) { return d.split('-').reverse().join('-'); }
   return {
-    subject: 'Payment reminder: invoice ' + i.Invoice_No + ', ' + company,
-    body: 'Dear ' + (c.Contact || c.Name) + ',\n\nThis is a reminder for invoice ' + i.Invoice_No + ' dated ' + dmy(i.Invoice_Date) + '.\nBalance: Rs ' + i.Balance.toLocaleString('en-IN') + '\nDue date: ' + dmy(i.Due_Date) + (days ? ' (' + days + ' days ago)' : '') +
-      '\n\nPlease share the payment date. If you have already paid, please send us the payment reference.\n\nThank you,\n' + from + '\n' + company
+    subject: 'Payment Reminder: Invoice ' + i.Invoice_No + ', ' + company,
+    body: 'Dear ' + (c.Contact || c.Name) + ',\n\nThis is a courteous reminder regarding invoice ' + i.Invoice_No + ' dated ' + dmy(i.Invoice_Date) + '.\n\nOutstanding balance: Rs ' + i.Balance.toLocaleString('en-IN') + '\nDue date: ' + dmy(i.Due_Date) + (days ? ' (' + days + ' days ago)' : '') +
+      '\n\nKindly confirm the expected payment date. If the payment has already been made, please share the payment reference so that we can update our records.\n\nThank you,\n' + from + '\n' + company
   };
 }
 /** Text of a polite reminder. The person reads it before sending. */
@@ -707,7 +741,7 @@ function autoRemind_() {
     var r = reminderText_(i, c, 'Accounts team');
     try {
       MailApp.sendEmail({ to: c.Email, subject: r.subject, body: r.body, name: set.Company_Name });
-      append_('Follow_Ups', { Time: new Date(), Invoice_ID: i.Invoice_ID, User_ID: 'AUTO', Channel: 'Email', Result: 'Reminder sent', Note: 'Automatic e-mail', Next_Date: i.Next_Follow_Up });
+      append_('Follow_Ups', { Time: new Date(), Invoice_ID: i.Invoice_ID, User_ID: 'AUTO', Channel: 'Email', Result: 'Reminder sent', Note: 'Automatic email', Next_Date: i.Next_Follow_Up });
       sent++;
     } catch (e) { log_('AUTO', 'REMINDER_FAILED', i.Invoice_ID, e.message); }
   });
@@ -716,7 +750,7 @@ function autoRemind_() {
 }
 function reminderSend_(u, p) {
   var r = reminder_(u, p), i = collectable_(u, p.id), t = today_();
-  if (!r.to) fail_('This customer has no email. Add it in Customers.');
+  if (!r.to) fail_('No email address is on file for this customer. Please add one under Customers.');
   if (read_('Follow_Ups').some(function (f) { return f.Invoice_ID === i.Invoice_ID && f.Result === 'Reminder sent' && f.Time.slice(0, 10) === t; })) fail_('A reminder was already sent today');
   MailApp.sendEmail({ to: r.to, subject: r.subject, body: r.body, name: settings_().Company_Name });
   i.Next_Follow_Up = addWorkingDays_(t, 2, calendar_()); i.Last_Note = 'Email reminder sent';
@@ -760,9 +794,9 @@ function receiptSave_(u, p) {
   if (AR_OPEN.indexOf(i.Status) < 0) fail_('This invoice is already ' + i.Status.toLowerCase(), 'CHANGED');
   var amount = round2_(number_(p.amount, 'Amount', 0, 1e12)), tds = p.tds === '' || p.tds === undefined ? 0 : round2_(number_(p.tds, 'TDS', 0, 1e12)), date = past_(p.date, 'Received date'), mode = choice_(p.mode, MODES, 'Mode');
   var ref = text_(p.ref, 'Reference number', 80, mode === 'Cash');
-  if (amount + tds <= 0) fail_('Enter the amount received');
-  if (round2_(amount + tds) > i.Balance) fail_('Amount and TDS together are more than the balance ' + i.Balance);
-  if (date < i.Invoice_Date) fail_('Received date is before the invoice date');
+  if (amount + tds <= 0) fail_('Please enter the amount received');
+  if (round2_(amount + tds) > i.Balance) fail_('The amount and TDS together are more than the outstanding balance of ' + i.Balance);
+  if (date < i.Invoice_Date) fail_('The receipt date is before the invoice date');
   if (ref && read_('Receipts').some(function (r) { return r.Status === 'Active' && r.Invoice_ID === i.Invoice_ID && same_(r.Reference) === same_(ref); })) fail_('This reference number is already entered for this invoice');
   var r = { Receipt_ID: nextId_('R'), Invoice_ID: i.Invoice_ID, Date: date, Amount: amount, TDS: tds, Mode: mode, Reference: ref, Entered_By: u.User_ID, Status: 'Active', Note: text_(p.note, 'Note', 300, true) };
   append_('Receipts', r);
@@ -801,7 +835,7 @@ function vendorSave_(u, p) {
   sameName_('Vendors', 'Vendor_ID', o.Vendor_ID, o.Name);
   contact_(o, p);
   o.Payment_Days = Math.round(number_(p.days, 'Payment days', 0, 365));
-  if (last4 && !/^[0-9A-Za-z]{4}$/.test(last4)) fail_('Enter only the last 4 digits of the bank account');
+  if (last4 && !/^[0-9A-Za-z]{4}$/.test(last4)) fail_('Please enter only the last 4 digits of the bank account');
   if (!p.id || last4 !== o.Bank_Last4) { o.Bank_Last4 = last4; o.Bank_Checked = 'No'; o.Bank_By = u.User_ID; }
   o.Active = p.id && !p.active ? 'No' : 'Yes';
   if (p.id) save_('Vendors', o); else { o.Vendor_ID = nextId_('V'); append_('Vendors', o); }
@@ -810,9 +844,9 @@ function vendorSave_(u, p) {
 }
 function vendorBank_(u, p) {
   var v = find_(read_('Vendors'), 'Vendor_ID', p.id, 'Vendor');
-  if (!v.Bank_Last4) fail_('Bank account is not filled');
-  if (v.Bank_Checked === 'Yes') fail_('This is already checked');
-  notSame_(u, [v.Bank_By], 'The person who entered the bank account cannot check it', v.Vendor_ID);
+  if (!v.Bank_Last4) fail_('No bank account has been provided');
+  if (v.Bank_Checked === 'Yes') fail_('This account is already verified');
+  notSame_(u, [v.Bank_By], 'The person who entered the bank account cannot verify it', v.Vendor_ID);
   v.Bank_Checked = 'Yes';
   save_('Vendors', v);
   log_(u.User_ID, 'BANK_CHECKED', v.Vendor_ID, '..' + v.Bank_Last4);
@@ -835,7 +869,7 @@ function billView_(b) {
 var AP_PAGES = { bills: null, verify: ['Verification'], approve: ['Approval', 'Final Approval'], payments: ['Payment Planning', 'Payment Release', 'Vendor Confirmation'] };
 function bills_(u, p) {
   var page = p.page || 'bills';
-  if (!has_(AP_PAGES, page) || !(may_(u, page) || (page === 'approve' && may_(u, 'final')))) fail_('You do not have permission for this', 'DENIED');
+  if (!has_(AP_PAGES, page) || !(may_(u, page) || (page === 'approve' && may_(u, 'final')))) fail_('You do not have permission to perform this action', 'DENIED');
   var stages = AP_PAGES[page], rows = read_('Bills').filter(function (b) { return !stages || (AP_OPEN.indexOf(b.Status) >= 0 && stages.indexOf(b.Stage) >= 0); }).map(billView_);
   return { page: page, rows: stages ? rows.sort(function (a, b) { return a.planned < b.planned ? -1 : 1; }) : rows.reverse() };
 }
@@ -854,10 +888,10 @@ function billSave_(u, p) {
   var v = find_(read_('Vendors'), 'Vendor_ID', p.vendor, 'Vendor');
   if (v.Active !== 'Yes') fail_('This vendor is not active');
   var no = text_(p.no, 'Bill number', 40), date = past_(p.date, 'Bill date'), amount = round2_(number_(p.amount, 'Amount', 0.01, 1e12));
-  if (read_('Bills').some(function (b) { return b.Status !== 'Rejected' && b.Vendor_ID === v.Vendor_ID && same_(b.Bill_No) === same_(no); })) fail_('Bill ' + no + ' of this vendor is already entered. Paying it twice is not possible.');
+  if (read_('Bills').some(function (b) { return b.Status !== 'Rejected' && b.Vendor_ID === v.Vendor_ID && same_(b.Bill_No) === same_(no); })) fail_('Bill ' + no + ' is already entered for this vendor. Duplicate bills are not accepted.');
   var due = p.due ? date_(p.due, 'Due date') : addDays_(date, v.Payment_Days || 0);
   if (due < date) fail_('Due date cannot be before the bill date');
-  var b = { Bill_ID: nextId_('B'), Bill_No: no, Vendor_ID: v.Vendor_ID, Vendor: v.Name, Bill_Date: date, Due_Date: due, PO_No: text_(p.po, 'PO number', 40, true), Details: text_(p.details, 'Bill is for', 160), Amount: amount, TDS: 0, Paid: 0, Balance: amount, Status: 'Open', Created_By: u.User_ID, Created_On: today_() };
+  var b = { Bill_ID: nextId_('B'), Bill_No: no, Vendor_ID: v.Vendor_ID, Vendor: v.Name, Bill_Date: date, Due_Date: due, PO_No: text_(p.po, 'PO number', 40, true), Details: text_(p.details, 'Description', 160), Amount: amount, TDS: 0, Paid: 0, Balance: amount, Status: 'Open', Created_By: u.User_ID, Created_On: today_() };
   openStep_('AP', b, b.Bill_ID, 'Verification');
   append_('Bills', b);
   log_(u.User_ID, 'BILL_ADDED', b.Bill_ID, no + ', ' + v.Name + ', ' + amount);
@@ -866,14 +900,14 @@ function billSave_(u, p) {
 
 /** Every allowed step. at: stages, perm: who, status: the bill must have this status (Open if empty). */
 var AP_FLOW = {
-  verified: { label: 'Bill is correct', at: ['Verification'], perm: ['verify'] },
+  verified: { label: 'Verify bill', at: ['Verification'], perm: ['verify'] },
   approved: { label: 'Approve', at: ['Approval'], perm: ['approve'] },
-  final_approved: { label: 'Final approve', at: ['Final Approval'], perm: ['final'] },
-  plan: { label: 'Set payment date', at: ['Payment Planning', 'Payment Release'], perm: ['payments'] },
-  confirmed: { label: 'Vendor confirmed', at: ['Vendor Confirmation'], perm: ['payments'] },
-  send_back: { label: 'Send back', at: ['Approval', 'Final Approval', 'Payment Planning'], perm: ['approve', 'final', 'payments'] },
-  hold: { label: 'Put on hold', at: ['Verification', 'Approval', 'Final Approval', 'Payment Planning', 'Payment Release'], perm: ['verify', 'approve', 'final', 'payments'] },
-  resume: { label: 'Remove hold', status: 'On Hold', perm: ['verify', 'approve', 'final', 'payments'] },
+  final_approved: { label: 'Give final approval', at: ['Final Approval'], perm: ['final'] },
+  plan: { label: 'Schedule payment', at: ['Payment Planning', 'Payment Release'], perm: ['payments'] },
+  confirmed: { label: 'Confirm vendor receipt', at: ['Vendor Confirmation'], perm: ['payments'] },
+  send_back: { label: 'Return for correction', at: ['Approval', 'Final Approval', 'Payment Planning'], perm: ['approve', 'final', 'payments'] },
+  hold: { label: 'Place on hold', at: ['Verification', 'Approval', 'Final Approval', 'Payment Planning', 'Payment Release'], perm: ['verify', 'approve', 'final', 'payments'] },
+  resume: { label: 'Release hold', status: 'On Hold', perm: ['verify', 'approve', 'final', 'payments'] },
   reject: { label: 'Reject bill', at: ['Verification', 'Approval', 'Final Approval'], perm: ['approve', 'final'] }
 };
 function billAllowed_(u, b, f) {
@@ -882,14 +916,14 @@ function billAllowed_(u, b, f) {
 function billMove_(u, p) {
   if (!has_(AP_FLOW, p.move)) fail_('Unknown step');
   var f = AP_FLOW[p.move], b = find_(read_('Bills'), 'Bill_ID', p.id, 'Bill');
-  if (b.Status !== (f.status || 'Open') || (f.at && f.at.indexOf(b.Stage) < 0)) fail_('This bill is now "' + b.Status + '" at "' + b.Stage + '". Refresh the page.', 'CHANGED');
-  if (!billAllowed_(u, b, f)) fail_('You do not have permission for this', 'DENIED');
+  if (b.Status !== (f.status || 'Open') || (f.at && f.at.indexOf(b.Stage) < 0)) fail_('This bill is now "' + b.Status + '" at "' + b.Stage + '". Please refresh the page.', 'CHANGED');
+  if (!billAllowed_(u, b, f)) fail_('You do not have permission to perform this action', 'DENIED');
   var note = text_(p.note, 'Note', 300, true), id = b.Bill_ID, today = today_();
   function next(stage, planned) { closeStep_(id, 'Done', u.User_ID, note); openStep_('AP', b, id, stage, planned); }
 
   if (p.move === 'verified') {
     var ticks = Array.isArray(p.checks) ? p.checks : [];
-    if (!CHECKS.every(function (c) { return ticks.indexOf(c) >= 0; })) fail_('Tick every check. If one is not correct, put the bill on hold.');
+    if (!CHECKS.every(function (c) { return ticks.indexOf(c) >= 0; })) fail_('Please confirm every item on the checklist. If any item is incorrect, place the bill on hold.');
     var tds = p.tds === '' || p.tds === undefined ? 0 : round2_(number_(p.tds, 'TDS', 0, b.Amount - 0.01));
     notSame_(u, [b.Created_By], 'You entered this bill, so another person must verify it', id);
     b.TDS = tds; b.Balance = round2_(b.Amount - tds); b.Verified_By = u.User_ID;
@@ -899,7 +933,7 @@ function billMove_(u, p) {
     b.Approved_By = u.User_ID;
     next(b.Amount > (Number(settings_().Final_Approval_Above) || 0) ? 'Final Approval' : 'Payment Planning');
   } else if (p.move === 'final_approved') {
-    notSame_(u, [b.Created_By, b.Verified_By, b.Approved_By], 'You already worked on this bill, so another person must give the final approval', id);
+    notSame_(u, [b.Created_By, b.Verified_By, b.Approved_By], 'You have already processed this bill, so another person must give the final approval', id);
     b.Final_By = u.User_ID;
     next('Payment Planning');
   } else if (p.move === 'plan') {
@@ -947,11 +981,11 @@ function recountBill_(b, uid) {
 /** Records a payment already made in the bank. This system never moves money itself. */
 function paymentSave_(u, p) {
   var b = find_(read_('Bills'), 'Bill_ID', p.id, 'Bill');
-  if (b.Status !== 'Open' || b.Stage !== 'Payment Release') fail_('This bill is not ready for payment. Refresh the page.', 'CHANGED');
+  if (b.Status !== 'Open' || b.Stage !== 'Payment Release') fail_('This bill is not ready for payment. Please refresh the page.', 'CHANGED');
   var amount = round2_(number_(p.amount, 'Amount', 0.01, 1e12)), date = past_(p.date, 'Payment date'), mode = choice_(p.mode, MODES, 'Mode'), ref = text_(p.ref, 'Bank or UTR reference', 80, mode === 'Cash'), v = find_(read_('Vendors'), 'Vendor_ID', b.Vendor_ID, 'Vendor');
-  if (amount > b.Balance) fail_('Amount is more than the balance ' + b.Balance);
-  if (date < b.Bill_Date) fail_('Payment date is before the bill date');
-  if (mode === 'Bank transfer' && v.Bank_Checked !== 'Yes') fail_('The bank account of this vendor is not checked yet. Check it in Vendors first.');
+  if (amount > b.Balance) fail_('The amount is more than the outstanding balance of ' + b.Balance);
+  if (date < b.Bill_Date) fail_('The payment date is before the bill date');
+  if (mode === 'Bank transfer' && v.Bank_Checked !== 'Yes') fail_('The bank account of this vendor has not been verified. Please verify it under Vendors first.');
   if (ref && read_('Payments').some(function (x) { return x.Status === 'Active' && x.Bill_ID === b.Bill_ID && same_(x.Reference) === same_(ref); })) fail_('This reference number is already entered for this bill');
   notSame_(u, [b.Approved_By, b.Final_By], 'You approved this bill, so another person must release the payment', b.Bill_ID);
   append_('Payments', { Payment_ID: nextId_('PAY'), Bill_ID: b.Bill_ID, Date: date, Amount: amount, Mode: mode, Reference: ref, Entered_By: u.User_ID, Status: 'Active', Note: text_(p.note, 'Note', 300, true) });
@@ -996,10 +1030,10 @@ function fileKind_(b) {
 function docUpload_(u, p) {
   var r = record_(u, String(p.ref)), type = choice_(p.type, DOC_TYPES, 'Type'), title = text_(p.title, 'Title', 120), data = String(p.data || '');
   if (!r) fail_('Invoice or bill not found', 'NOT_FOUND');
-  if (!data || !/^[A-Za-z0-9+/=]+$/.test(data)) fail_('Choose a file');
-  if (data.length * 0.75 > DOC_LIMIT + 3) fail_('File is too big. Maximum 5 MB');
+  if (!data || !/^[A-Za-z0-9+/=]+$/.test(data)) fail_('Please select a file');
+  if (data.length * 0.75 > DOC_LIMIT + 3) fail_('The file exceeds the 5 MB limit');
   var bytes = Utilities.base64Decode(data), kind = fileKind_(bytes);
-  if (!kind) fail_('Only PDF, JPG and PNG files are allowed');
+  if (!kind) fail_('Only PDF, JPG and PNG files are accepted');
   var version = 1 + read_('Documents').filter(function (d) { return d.Ref_ID === r.id && d.Type === type && same_(d.Title) === same_(title); }).reduce(function (a, d) { return Math.max(a, d.Version); }, 0);
   var name = (r.id + ' ' + type + ' ' + title + ' v' + version).replace(/[^\w .-]+/g, ' ').trim() + '.' + kind[1];
   var file = docFolder_().createFile(Utilities.newBlob(bytes, kind[0], name));
@@ -1042,7 +1076,7 @@ function userSave_(u, p) {
   var o = list.filter(function (x) { return x.User_ID === id; })[0], isNew = !o;
   if (p.isNew && o) fail_('This user ID already exists');
   if (!p.isNew && !o) fail_('User not found', 'NOT_FOUND');
-  if (isNew && !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(id)) fail_('User ID: 3 to 40 small letters, numbers, dot or dash');
+  if (isNew && !/^[a-z0-9][a-z0-9._-]{2,39}$/.test(id)) fail_('The user ID must contain 3 to 40 lowercase letters, numbers, dots or dashes');
   o = o || { User_ID: id };
   var wasAdmin = o.Role === 'ADMIN' && o.Active === 'Yes';
   o.Name = text_(p.name, 'Name', 80);
@@ -1056,7 +1090,7 @@ function userSave_(u, p) {
   }
   if (isNew && p.password) checkNewPassword_(id, p.password);
   if (wasAdmin && (o.Role !== 'ADMIN' || o.Active !== 'Yes') &&
-    list.filter(function (x) { return x.Role === 'ADMIN' && x.Active === 'Yes'; }).length < 2) fail_('At least one active admin is needed');
+    list.filter(function (x) { return x.Role === 'ADMIN' && x.Active === 'Yes'; }).length < 2) fail_('At least one active administrator is required');
   var out = {};
   if (isNew) {
     append_('Users', o);
@@ -1075,8 +1109,8 @@ function userReset_(u, p) {
 }
 function changePassword_(u, p) {
   var c = getCred_(u.User_ID);
-  if (!sameText_(pbkdf2_(String(p.old || '').slice(0, 200), c.salt, c.rounds), c.hash)) fail_('Current password is wrong');
-  if (p.old === p.next) fail_('New password must be different');
+  if (!sameText_(pbkdf2_(String(p.old || '').slice(0, 200), c.salt, c.rounds), c.hash)) fail_('The current password is incorrect');
+  if (p.old === p.next) fail_('The new password must be different from the current one');
   setPassword_(u.User_ID, checkNewPassword_(u.User_ID, p.next), false);
   log_(u.User_ID, 'PASSWORD_CHANGED', u.User_ID);
   return {}; // every old login has ended; the browser asks for the new password
@@ -1092,11 +1126,11 @@ function settingsView_() {
 function settingsSave_(u, p) {
   var off = text_(p.Weekly_Off, 'Weekly off', 60, true).split(',').map(function (d) { return d.trim(); }).filter(String);
   off.forEach(function (d) { choice_(d, WEEKDAYS, 'Weekly off "' + d + '"'); });
-  if (off.length > 6) fail_('At least one working day is needed');
+  if (off.length > 6) fail_('At least one working day is required');
   var next = {
     Company_Name: text_(p.Company_Name, 'Company name', 60), Weekly_Off: off.join(',') || 'None', Final_Approval_Above: String(number_(p.Final_Approval_Above, 'Final approval above', 0, 1e12)),
     Auto_Reminder: choice_(p.Auto_Reminder, ['Yes', 'No'], 'Automatic reminders'), Reminder_Before_Days: String(Math.round(number_(p.Reminder_Before_Days, 'Days before the due date', 0, 30))), Reminder_Every_Days: String(Math.round(number_(p.Reminder_Every_Days, 'Days between reminders', 3, 60))),
-    Separate_People: choice_(p.Separate_People, ['Yes', 'No'], 'Two-person rule'), Session_Hours: String(number_(p.Session_Hours, 'Login hours', 1, 6))
+    Separate_People: choice_(p.Separate_People, ['Yes', 'No'], 'Segregation of duties'), Session_Hours: String(number_(p.Session_Hours, 'Session duration', 1, 6))
   };
   var have = read_('Settings').map(function (s) { return s.Key; }); // rows added by a newer version
   append_('Settings', DEFAULT_SETTINGS.filter(function (s) { return have.indexOf(s[0]) < 0; }).map(function (s) { return { Key: s[0], Value: s[1], Note: s[2] }; }));
@@ -1106,7 +1140,7 @@ function settingsSave_(u, p) {
 }
 function stageSave_(u, p) {
   var s = find_(read_('Stages'), 'Stage', p.stage, 'Stage');
-  if (!STAGES.filter(function (x) { return x[0] === s.Stage; })[0][2]) fail_('This step follows the due date or the payment date');
+  if (!STAGES.filter(function (x) { return x[0] === s.Stage; })[0][2]) fail_('The timing of this step is set by the due date or the payment date');
   s.Days = Math.round(number_(p.days, 'Days', 1, 365));
   save_('Stages', s);
   log_(u.User_ID, 'STAGE_CHANGED', s.Stage, s.Days + ' days');
@@ -1154,12 +1188,12 @@ function alerts_(u) {
     out.list.push({ page: page, count: count, text: text });
   }
   var mine = openInv_(u);
-  add(may_(u, 'followup'), 'followup', mine.filter(function (i) { return i.Stage !== 'Send Invoice' && (!i.Next_Follow_Up || i.Next_Follow_Up <= t); }).length, 'invoices to follow up today');
-  add(may_(u, 'invoices'), 'invoices', mine.filter(function (i) { return i.Stage === 'Send Invoice'; }).length, 'invoices not sent yet');
-  add(may_(u, 'verify'), 'verify', bills.filter(function (b) { return b.Stage === 'Verification'; }).length, 'bills to verify');
-  add(may_(u, 'approve') || may_(u, 'final'), 'approve', bills.filter(function (b) { return (b.Stage === 'Approval' && may_(u, 'approve')) || (b.Stage === 'Final Approval' && may_(u, 'final')); }).length, 'bills to approve');
-  add(may_(u, 'payments'), 'payments', bills.filter(function (b) { return b.Stage === 'Payment Planning' || (b.Stage === 'Payment Release' && b.Pay_Date <= t); }).length, 'payments to plan or release');
-  add(may_(u, 'vendors'), 'vendors', read_('Vendors').filter(function (v) { return v.Active === 'Yes' && v.Bank_Last4 && v.Bank_Checked !== 'Yes'; }).length, 'vendor bank accounts to check');
+  add(may_(u, 'followup'), 'followup', mine.filter(function (i) { return i.Stage !== 'Send Invoice' && (!i.Next_Follow_Up || i.Next_Follow_Up <= t); }).length, 'invoices require follow-up today');
+  add(may_(u, 'invoices'), 'invoices', mine.filter(function (i) { return i.Stage === 'Send Invoice'; }).length, 'invoices not yet sent');
+  add(may_(u, 'verify'), 'verify', bills.filter(function (b) { return b.Stage === 'Verification'; }).length, 'bills awaiting verification');
+  add(may_(u, 'approve') || may_(u, 'final'), 'approve', bills.filter(function (b) { return (b.Stage === 'Approval' && may_(u, 'approve')) || (b.Stage === 'Final Approval' && may_(u, 'final')); }).length, 'bills awaiting approval');
+  add(may_(u, 'payments'), 'payments', bills.filter(function (b) { return b.Stage === 'Payment Planning' || (b.Stage === 'Payment Release' && b.Pay_Date <= t); }).length, 'payments to schedule or release');
+  add(may_(u, 'vendors'), 'vendors', read_('Vendors').filter(function (v) { return v.Active === 'Yes' && v.Bank_Last4 && v.Bank_Checked !== 'Yes'; }).length, 'vendor bank accounts to verify');
   return out;
 }
 
@@ -1185,8 +1219,9 @@ function dashboard_(u, p) {
   inv.forEach(function (i) { if (i.Due_Date < t) { late[i.Customer] = (late[i.Customer] || 0) + i.Balance; count[i.Customer] = (count[i.Customer] || 0) + 1; } });
   var months = [], k = m.from;
   for (var j = 0; j < 6; j++) { months.unshift(month_(k.slice(0, 7))); k = addDays_(k, -1).slice(0, 8) + '01'; }
+  var k0 = kpis_();
   return {
-    kpis: kpis_(), month: {
+    kpis: k0, insights: insights_(k0), month: {
       key: m.key, invoiced: sum_(made, 'Amount'), invoices: made.length, collected: sum_(got, 'Amount'), receipts: got.length, billed: sum_(came, 'Amount'), bills: came.length, paid: sum_(out, 'Amount'), payments: out.length,
       follow: n(read_('Follow_Ups'), function (f) { return within(f.Time.slice(0, 10)); }), steps: steps.length, ontime: percent_(n(steps, function (s) { return !s.Delay_Days; }), steps.length)
     },
@@ -1203,9 +1238,30 @@ function dashboard_(u, p) {
     bills: bills.filter(function (b) { return b.Due_Date < t; }).map(billView_).sort(function (a, b) { return b.late - a.late; }).slice(0, 8)
   };
 }
+/** Collection health and short findings for the dashboard. Always as of today. */
+function insights_(k) {
+  var t = today_(), inv = openInv_(), bills = openBills_(), list = [], late = inv.filter(function (i) { return i.Due_Date < t; }), by = {};
+  function rs(v) { return 'Rs ' + Math.round(v).toLocaleString('en-IN'); }
+  function many(n, one, more) { return n + ' ' + (n === 1 ? one : more); }
+  function add(kind, page, title, text) { list.push({ kind: kind, page: page, title: title, text: text }); }
+  late.forEach(function (i) { by[i.Customer] = (by[i.Customer] || 0) + i.Balance; });
+  var names = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), three = names.slice(0, 3).reduce(function (a, n) { return a + by[n]; }, 0);
+  if (names.length > 3 && k.arLate) add('bad', 'ageing', 'Overdue concentration', percent_(three, k.arLate) + '% of the overdue balance is with three customers: ' + names.slice(0, 3).join(', ') + '.');
+  var old = late.filter(function (i) { return delay_(i.Due_Date, t) > 60; });
+  if (old.length) add('bad', 'invoices', 'Long-overdue invoices', many(old.length, 'invoice is', 'invoices are') + ' more than 60 days overdue, worth ' + rs(sum_(old, 'Balance')) + '.');
+  var missed = inv.filter(function (i) { return i.Promise_Date && i.Promise_Date < t; });
+  if (missed.length) add('warn', 'followup', 'Missed commitments', many(missed.length, 'customer promise has', 'customer promises have') + ' passed without full payment, worth ' + rs(sum_(missed, 'Balance')) + '.');
+  var last = month_(addDays_(t.slice(0, 8) + '01', -1).slice(0, 7)), same = last.from.slice(0, 8) + t.slice(8), upto = same < last.to ? same : last.to;
+  var before = sum_(read_('Receipts').filter(function (r) { return r.Status === 'Active' && r.Date >= last.from && r.Date <= upto; }), 'Amount');
+  if (before) { var c = Math.round((k.collected - before) * 100 / before); add(c < 0 ? 'warn' : 'good', 'receipts', 'Collection trend', c ? 'Collections this month are ' + Math.abs(c) + '% ' + (c > 0 ? 'higher' : 'lower') + ' than in the same period last month.' : 'Collections this month match the same period last month.'); }
+  var end = addDays_(t, 7), into = sum_(inv.filter(function (i) { var d = i.Promise_Date || i.Due_Date; return i.Status === 'Open' && d >= t && d <= end; }), 'Balance'), away = sum_(bills.filter(function (b) { var d = b.Pay_Date || b.Due_Date; return d >= t && d <= end; }), 'Balance');
+  if (into || away) add(into < away ? 'warn' : 'good', 'cashplan', 'Next 7 days', 'Expected receipts are ' + rs(into) + ' against scheduled payments of ' + rs(away) + (into < away ? ', a shortfall of ' + rs(away - into) : '') + '.');
+  var from = addDays_(t, -89), sales = sum_(read_('Invoices').filter(function (i) { return i.Status !== 'Cancelled' && i.Invoice_Date >= from && i.Invoice_Date <= t; }), 'Amount');
+  return { health: k.receivable ? Math.round((k.receivable - k.arLate) * 100 / k.receivable) : null, dso: sales ? Math.round(k.receivable / sales * 90) : null, over60: sum_(old, 'Balance'), list: list };
+}
 /** Expected money in and out, week by week. Uses the promised or planned date, otherwise the due date. */
 function cashPlan_() {
-  var t = today_(), groups = [['Already late', -99999, -1], ['This week', 0, 6], ['Next week', 7, 13], ['Week 3', 14, 20], ['Week 4', 21, 27], ['Later', 28, 99999]];
+  var t = today_(), groups = [['Overdue', -99999, -1], ['This week', 0, 6], ['Next week', 7, 13], ['Week 3', 14, 20], ['Week 4', 21, 27], ['Later', 28, 99999]];
   var ins = openInv_().map(function (i) { return { who: i.Customer, no: i.Invoice_No, on: i.Promise_Date || i.Due_Date, amount: i.Balance, sure: !!i.Promise_Date, status: i.Status }; });
   var outs = openBills_().map(function (b) { return { who: b.Vendor, no: b.Bill_No, on: b.Pay_Date || b.Due_Date, amount: b.Balance, sure: !!b.Pay_Date, status: b.Status }; }).filter(function (x) { return x.amount > 0; });
   function pick(list, g) { return round2_(list.filter(function (x) { var d = daysBetween_(t, x.on); return d >= g[1] && d <= g[2]; }).reduce(function (a, x) { return a + x.amount; }, 0)); }
@@ -1249,7 +1305,7 @@ function doGet() {
 
 var READ_ACTIONS = {
   me: function (u) { return profile_(u); }, alerts: alerts_, dashboard: dashboard_, cashPlan: cashPlan_, team: team_, ageing: ageing_, followups: followups_, reminder: reminder_, invoices: invoices_, invoice: invoice_,
-  receipts: receipts_, openInvoices: openInvoices_, customers: customers_, bills: bills_, bill: bill_, vendors: vendors_, documents: documents_, docGet: docGet_, users: users_, activity: activity_, settings: settingsView_
+  receipts: receipts_, openInvoices: openInvoices_, customers: customers_, statement: statement_, bills: bills_, bill: bill_, vendors: vendors_, documents: documents_, docGet: docGet_, users: users_, activity: activity_, settings: settingsView_
 };
 var WRITE_ACTIONS = {
   changePassword: changePassword_, followSave: followSave_, reminderSend: reminderSend_, invoiceSave: invoiceSave_, invoiceMove: invoiceMove_, receiptSave: receiptSave_, receiptReverse: receiptReverse_, customerSave: customerSave_,
@@ -1270,8 +1326,8 @@ function api(action, token, payload, requestId) {
       CacheService.getScriptCache().remove('sess:' + sha256_(String(token)));
       return { ok: true, data: {} };
     }
-    if (!has_(ACCESS, action) || !ACCESS[action](user)) fail_('You do not have permission for this', 'DENIED');
-    if (user.mustChange && action !== 'changePassword' && action !== 'me') fail_('Change your password first', 'MUST_CHANGE');
+    if (!has_(ACCESS, action) || !ACCESS[action](user)) fail_('You do not have permission to perform this action', 'DENIED');
+    if (user.mustChange && action !== 'changePassword' && action !== 'me') fail_('Please change your password to continue', 'MUST_CHANGE');
     if (has_(READ_ACTIONS, action)) return { ok: true, data: READ_ACTIONS[action](user, payload) };
 
     var rid = String(requestId || '');
@@ -1280,7 +1336,7 @@ function api(action, token, payload, requestId) {
       var cache = CacheService.getScriptCache(), key = 'req:' + user.User_ID + ':' + rid;
       if (cache.get(key)) return { ok: true, data: { duplicate: true } }; // double click or network retry
       user = sessionUser_(token); // rights may have changed while waiting for the lock
-      if (!ACCESS[action](user)) fail_('You do not have permission for this', 'DENIED');
+      if (!ACCESS[action](user)) fail_('You do not have permission to perform this action', 'DENIED');
       var data = WRITE_ACTIONS[action](user, payload);
       cache.put(key, '1', 900);
       return { ok: true, data: data };
@@ -1289,7 +1345,7 @@ function api(action, token, payload, requestId) {
     if (e && e.isUserError) return { ok: false, error: e.message, code: e.code };
     var ref = Utilities.getUuid().slice(0, 8);
     console.error('FMS error ' + ref + ': ' + (e && e.stack || e));
-    return { ok: false, error: 'Something went wrong. Tell the admin this code: ' + ref, code: 'ERROR' };
+    return { ok: false, error: 'An unexpected error occurred. Please share this reference with your administrator: ' + ref, code: 'ERROR' };
   }
 }
 
@@ -1298,7 +1354,7 @@ function api(action, token, payload, requestId) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('FMS')
     .addItem('1. Setup (safe to run again)', 'setup')
-    .addItem('2. Set or reset a password', 'menuPassword')
+    .addItem('2. Create admin or reset a password', 'menuPassword')
     .addItem('3. Set admin login to admin / 1234', 'menuAdminStart')
     .addSeparator()
     .addItem('Load demo data', 'loadDemoData')
@@ -1316,7 +1372,7 @@ function onEdit(e) {
   var single = e.range.getNumRows() * e.range.getNumColumns() === 1;
   append_('Activity_Log', {
     Time: new Date(), User_ID: 'SHEET', Action: 'MANUAL_EDIT', Record: tab + '!' + e.range.getA1Notation(),
-    Detail: single ? '"' + (e.oldValue === undefined ? '' : e.oldValue) + '" > "' + (e.value === undefined ? '' : e.value) + '"' : 'Several cells changed'
+    Detail: single ? '"' + (e.oldValue === undefined ? '' : e.oldValue) + '" > "' + (e.value === undefined ? '' : e.value) + '"' : 'Multiple cells changed'
   });
 }
 
@@ -1420,9 +1476,9 @@ function protectAll_() {
 
 /* --- Dashboard tab --- */
 var KPI_CARDS = [
-  ['receivable', 'To collect', 'All open invoices', '#,##0', '#1d5fa8'], ['arLate', 'Collection late', 'Past the due date', '#,##0', '#c0322b'], ['collected', 'Collected', 'This month', '#,##0', '#1e7b4d'], ['disputed', 'In dispute', 'Customer does not agree', '#,##0', '#a85b00'],
-  ['payable', 'To pay', 'All open bills', '#,##0', '#6a3fb5'], ['apLate', 'Payment late', 'Past the due date', '#,##0', '#b83280'], ['released', 'Paid to vendors', 'This month', '#,##0', '#0f766e'], ['soon', 'Bills due soon', 'Next 7 days', '#,##0', '#a0431a'],
-  ['follow', 'Follow-ups due', 'Today or earlier', '0', '#4150b5'], ['broken', 'Promises broken', 'Promised date is over', '0', '#8a4b2a'], ['verify', 'Bills to verify', 'Waiting', '0', '#0b6b85'], ['approve', 'Bills to approve', 'Waiting', '0', '#4d7414']
+  ['receivable', 'Total Receivable', 'All open invoices', '#,##0', '#1d5fa8'], ['arLate', 'Overdue Receivables', 'Past the due date', '#,##0', '#c0322b'], ['collected', 'Collected', 'This month', '#,##0', '#1e7b4d'], ['disputed', 'In Dispute', 'Under review with the customer', '#,##0', '#a85b00'],
+  ['payable', 'Total Payable', 'All open bills', '#,##0', '#6a3fb5'], ['apLate', 'Overdue Payables', 'Past the due date', '#,##0', '#b83280'], ['released', 'Paid to Vendors', 'This month', '#,##0', '#0f766e'], ['soon', 'Bills Due Soon', 'Next 7 days', '#,##0', '#a0431a'],
+  ['follow', 'Follow-ups Due', 'Due today or earlier', '0', '#4150b5'], ['broken', 'Missed Commitments', 'Promised date has passed', '0', '#8a4b2a'], ['verify', 'Bills to Verify', 'Pending', '0', '#0b6b85'], ['approve', 'Bills to Approve', 'Pending', '0', '#4d7414']
 ];
 var DASH = { age: 18, stages: 28, late: 28 + STAGES.length + 5 };
 var ROW_COLOR = ['#dceafb', '#d8f1ec', '#e8e1fa', '#fbe6d3', '#fde3ec', '#e3f1d5', '#fdf0c8', '#d9eef6', '#f0e2d8'];
@@ -1475,7 +1531,7 @@ function buildDashboard_() {
   sh.getRange('A1:L70').setFontFamily('Roboto').setFontColor('#26343f').setVerticalAlignment('middle');
   sh.getRange('A1:L1').merge().setFormula('=IFERROR(INDEX(' + ref_('Settings', 'Value') + ',MATCH("Company_Name",' + ref_('Settings', 'Key') + ',0)),"FMS")&"  |  Accounts and Finance"').setFontSize(18).setFontWeight('bold').setFontColor('#ffffff').setBackground(INK);
   sh.setRowHeight(1, 46);
-  sh.getRange('A2:L2').merge().setFormula('="Numbers update automatically. Today: "&TEXT(TODAY(),"dd-mmm-yyyy")').setFontColor('#5b6b79');
+  sh.getRange('A2:L2').merge().setFormula('="Figures update automatically. Today: "&TEXT(TODAY(),"dd-mmm-yyyy")').setFontColor('#5b6b79');
   KPI_CARDS.forEach(function (k, i) {
     var col = 1 + (i % 4) * 3, row = 4 + Math.floor(i / 4) * 4;
     sh.getRange(row, col, 1, 3).merge().setValue(k[1]).setFontWeight('bold').setFontColor('#ffffff');
@@ -1491,10 +1547,10 @@ function buildDashboard_() {
     names.forEach(function (n, i) { sh.getRange(first + i, 1).setValue(n).setFontWeight('bold'); sh.getRange(first + i, 1, 1, 4).setBackground(ROW_COLOR[i]); });
     sh.getRange(first, 3, names.length, 2).setHorizontalAlignment('center').setFontWeight('bold');
   }
-  title(A - 2, 'How old is the balance'); head('A' + (A - 1) + ':D' + (A - 1), ['Age', '', 'To collect', 'To pay']); band(A, AGE.map(function (a) { return a[0]; }));
+  title(A - 2, 'Ageing of Outstanding Balances'); head('A' + (A - 1) + ':D' + (A - 1), ['Age', '', 'Total Receivable', 'Total Payable']); band(A, AGE.map(function (a) { return a[0]; }));
   sh.getRange(A, 3, AGE.length, 2).setNumberFormat('#,##0');
-  title(S - 2, 'Where invoices and bills are standing'); head('A' + (S - 1) + ':D' + (S - 1), ['Step', '', 'On time', 'Late']); band(S, STAGES.map(function (s) { return s[0]; }));
-  title(L - 2, 'Ten oldest late invoices'); head('A' + (L - 1) + ':K' + (L - 1), ['Invoice', '', 'Customer', '', '', 'Balance', '', 'Person', '', 'Status', 'Days late']);
+  title(S - 2, 'Invoices and Bills by Stage'); head('A' + (S - 1) + ':D' + (S - 1), ['Stage', '', 'On time', 'Overdue']); band(S, STAGES.map(function (s) { return s[0]; }));
+  title(L - 2, 'Ten Longest Overdue Invoices'); head('A' + (L - 1) + ':K' + (L - 1), ['Invoice', '', 'Customer', '', '', 'Balance', '', 'Person', '', 'Status', 'Days Overdue']);
   sh.getRange(L, 1, 10, 11).setBorder(null, null, true, null, null, true, LINE, SpreadsheetApp.BorderStyle.SOLID);
   dashCells_().forEach(function (c) { sh.getRange(c[0]).setFormula(c[1]); });
   sh.getRange(L, 6, 10, 1).setNumberFormat('#,##0');
@@ -1512,11 +1568,11 @@ function buildDashboard_() {
 function menuPassword() {
   requireOwner_();
   var ui = SpreadsheetApp.getUi();
-  var a = ui.prompt('Set or reset a password', 'User ID (for example: admin). If it does not exist, a new admin is created.', ui.ButtonSet.OK_CANCEL);
+  var a = ui.prompt('Create admin or reset a password', 'User ID (for example: admin). If the ID does not exist, a new administrator is created.', ui.ButtonSet.OK_CANCEL);
   if (a.getSelectedButton() !== ui.Button.OK) return;
   var id = a.getResponseText().trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(id)) return ui.alert('User ID: 3 to 40 small letters, numbers, dot or dash.');
-  var b = ui.prompt('New password for ' + id, 'Type a password of 6 or more characters. Leave it empty to get a random one.', ui.ButtonSet.OK_CANCEL);
+  if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(id)) return ui.alert('The user ID must contain 3 to 40 lowercase letters, numbers, dots or dashes.');
+  var b = ui.prompt('New password for ' + id, 'Enter a password of at least 6 characters, or leave it blank to generate one.', ui.ButtonSet.OK_CANCEL);
   if (b.getSelectedButton() !== ui.Button.OK) return;
   var typed = b.getResponseText().trim(), random = '';
   try {
@@ -1529,13 +1585,13 @@ function menuPassword() {
       log_('OWNER', 'PASSWORD_RESET', id, 'From the sheet menu');
     });
   } catch (e) { if (e.isUserError) return ui.alert(e.message); throw e; }
-  ui.alert('User ID: ' + id + (random ? '\nTemporary password: ' + random + '\n\nWrite it down now. It must be changed at first login.' : '\nThe new password is set.'));
+  ui.alert('User ID: ' + id + (random ? '\nTemporary password: ' + random + '\n\nPlease note it down now. It must be changed at first sign-in.' : '\nThe new password has been set.'));
 }
 /** admin / 1234, for the first login only. The app keeps warning until it is changed. */
 function menuAdminStart() {
   requireOwner_();
   withLock_(startAdmin_);
-  SpreadsheetApp.getUi().alert('User ID: admin\nPassword: ' + START_PASSWORD + '\n\nChange it before you enter real data or share the link. Anyone can guess it.');
+  SpreadsheetApp.getUi().alert('User ID: admin\nPassword: ' + START_PASSWORD + '\n\nPlease change this password before you enter real data or share the link.');
 }
 function startAdmin_() {
   var u = read_('Users').filter(function (x) { return x.User_ID === 'admin'; })[0];
@@ -1564,7 +1620,7 @@ function loadDemoData() {
     DEMO_USERS.forEach(function (u) { setPassword_('demo.' + u[0], START_PASSWORD, false, true); });
     log_('OWNER', 'DEMO_LOADED', '');
   });
-  SpreadsheetApp.getUi().alert('Demo data is ready: 50 invoices and 50 vendor bills.\n\nUser IDs: ' + DEMO_USERS.map(function (u) { return 'demo.' + u[0]; }).join(', ') + '\nPassword for all: ' + START_PASSWORD + '\n\nClear the demo data before you enter real data.');
+  SpreadsheetApp.getUi().alert('Demo data is ready: 50 invoices and 50 vendor bills.\n\nUser IDs: ' + DEMO_USERS.map(function (u) { return 'demo.' + u[0]; }).join(', ') + '\nPassword for all: ' + START_PASSWORD + '\n\nPlease clear the demo data before you enter real data.');
 }
 /** No random numbers, so every load looks the same. */
 function writeDemo_() {
@@ -1611,10 +1667,10 @@ function writeDemo_() {
         if (due < t) {
           var r = n % 4, promise = r === 0 ? addDays_(t, 2 + n % 5) : r === 1 ? back(1 + n % 3) : '';
           i.Next_Follow_Up = promise || addDays_(t, [0, 0, 0, 1][r] - (r === 2 ? n % 3 : 0)); i.Promise_Date = promise; i.Promise_Amount = promise ? amount - i.Received : '';
-          i.Last_Note = promise ? 'Will pay by the promised date' : r === 2 ? 'Accounts person was not available' : 'Asked to call again';
+          i.Last_Note = promise ? 'Payment confirmed for the promised date' : r === 2 ? 'The accounts contact was unavailable' : 'Requested a call back';
           follow.push({ Time: stamp(back(3 + n % 4), 10 + n % 7), Invoice_ID: ref, User_ID: c.Owner, Channel: CHANNELS[n % 3], Result: promise ? 'Promised to pay' : r === 2 ? 'No answer' : 'Call later', Note: i.Last_Note, Next_Date: i.Next_Follow_Up, Promise_Amount: i.Promise_Amount });
         } else i.Next_Follow_Up = due;
-        if (n >= 33) { i.Status = 'Disputed'; i.Last_Note = 'Customer says quantity was short'; i.Next_Follow_Up = t; i.Promise_Date = ''; i.Promise_Amount = ''; }
+        if (n >= 33) { i.Status = 'Disputed'; i.Last_Note = 'Customer reported a quantity shortage'; i.Next_Follow_Up = t; i.Promise_Date = ''; i.Promise_Amount = ''; }
       }
     }
     i.Balance = word_(i) ? 0 : amount - i.Received;
@@ -1627,7 +1683,7 @@ function writeDemo_() {
   for (var m = 1; m <= 50; m++) {
     var v = vend[(m * 3) % (m >= 20 ? 9 : 10)], bid = id('B', m), stop = m <= 6 ? 0 : m <= 12 ? 1 : m <= 15 ? 2 : m <= 19 ? 3 : m <= 28 ? 4 : m <= 32 ? 5 : m <= 34 ? 1 : m <= 36 ? 1 : 6, big = stop === 2 || m % 4 === 0;
     var total = big ? 120000 + m * 4300 : 18000 + (m * 37 % 41) * 1900, gone = stop < 6 ? [m % 5, 3 + m % 4, 5 + m % 3, 6 + m % 3, 12 + (m * 7) % 34, 20 + m % 9][stop] : 26 + (m - 37) * 8, day = back(gone), dueOn = addDays_(day, v.Payment_Days);
-    var b = { Bill_ID: bid, Bill_No: 'DB-' + (500 + m), Vendor_ID: v.Vendor_ID, Vendor: v.Name, Bill_Date: day, Due_Date: dueOn, PO_No: 'PO-' + (200 + m), Details: ['Raw material', 'Paint and consumables', 'Transport', 'Repair work', 'Packing material'][m % 5], Amount: total, TDS: 0, Paid: 0, Status: 'Open', Created_By: 'demo.entry', Created_On: day };
+    var b = { Bill_ID: bid, Bill_No: 'DB-' + (500 + m), Vendor_ID: v.Vendor_ID, Vendor: v.Name, Bill_Date: day, Due_Date: dueOn, PO_No: 'PO-' + (200 + m), Details: ['Raw material', 'Paint and consumables', 'Transport', 'Repairs and maintenance', 'Packing materials'][m % 5], Amount: total, TDS: 0, Paid: 0, Status: 'Open', Created_By: 'demo.entry', Created_On: day };
     var from = day, tds2 = m % 3 === 0 && stop > 0 ? Math.round(total * 0.02) : 0;
     b.TDS = tds2;
     for (var s = 0; s <= Math.min(stop, 5); s++) {
@@ -1640,8 +1696,8 @@ function writeDemo_() {
       b.Stage = at[s];
       if (stop === 6 && s === 5) b.Closed_On = did;
     }
-    if (m >= 33 && m <= 34) { b.Status = 'On Hold'; b.Last_Note = 'Rate is different from the PO'; }
-    if (m === 35 || m === 36) { var x = log[log.length - 1]; x.Actual = t; x.Status = 'Rejected'; x.Done_By = 'demo.manager'; x.Delay_Days = delay_(x.Planned, t); x.Remarks = 'Material was returned'; b.Status = 'Rejected'; b.Last_Note = x.Remarks; b.Closed_On = t; b.Stage_Planned = ''; }
+    if (m >= 33 && m <= 34) { b.Status = 'On Hold'; b.Last_Note = 'The rate does not match the purchase order'; }
+    if (m === 35 || m === 36) { var x = log[log.length - 1]; x.Actual = t; x.Status = 'Rejected'; x.Done_By = 'demo.manager'; x.Delay_Days = delay_(x.Planned, t); x.Remarks = 'The material was returned'; b.Status = 'Rejected'; b.Last_Note = x.Remarks; b.Closed_On = t; b.Stage_Planned = ''; }
     if (stop === 6) { b.Status = 'Paid'; b.Stage_Planned = ''; }
     b.Paid = stop >= 5 ? total - tds2 : 0;
     b.Balance = b.Status === 'Rejected' ? 0 : total - tds2 - b.Paid;
@@ -1654,9 +1710,9 @@ function writeDemo_() {
 function clearDemoData() {
   requireOwner_();
   var ui = SpreadsheetApp.getUi();
-  if (ui.alert('Clear demo data', 'All DEMO records and demo users will be deleted. Your real records stay. Continue?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  if (ui.alert('Clear demo data', 'All DEMO records and demo users will be deleted. Your own records will not be affected. Do you want to continue?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   withLock_(clearDemo_);
-  ui.alert('Demo data is cleared.');
+  ui.alert('The demo data has been cleared.');
 }
 function clearDemo_() {
   var gone = {}, timed = ['Follow_Ups'];
@@ -1700,7 +1756,7 @@ function morningRun(e) {
   var k = kpis_(), name = settings_().Company_Name;
   function rs(n) { return 'Rs ' + n.toLocaleString('en-IN'); }
   MailApp.sendEmail({
-    to: to.join(','), subject: name + ': ' + k.follow + ' follow-ups today, ' + k.approve + ' bills to approve',
-    body: 'Collection\nTo collect: ' + rs(k.receivable) + '\nLate: ' + rs(k.arLate) + '\nFollow-ups due: ' + k.follow + '\nPromises broken: ' + k.broken + '\n\nVendor payment\nTo pay: ' + rs(k.payable) + '\nLate: ' + rs(k.apLate) + '\nDue in 7 days: ' + rs(k.soon) + '\nTo verify: ' + k.verify + '\nTo approve: ' + k.approve
+    to: to.join(','), subject: name + ': ' + k.follow + ' follow-ups today, ' + k.approve + ' bills awaiting approval',
+    body: 'Collection\nTotal receivable: ' + rs(k.receivable) + '\nOverdue: ' + rs(k.arLate) + '\nFollow-ups due: ' + k.follow + '\nMissed commitments: ' + k.broken + '\n\nVendor payments\nTotal payable: ' + rs(k.payable) + '\nOverdue: ' + rs(k.apLate) + '\nDue within 7 days: ' + rs(k.soon) + '\nAwaiting verification: ' + k.verify + '\nAwaiting approval: ' + k.approve
   });
 }

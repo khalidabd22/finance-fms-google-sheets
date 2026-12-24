@@ -1,80 +1,110 @@
-# Accounts & Finance Tracking System (Google Sheets + Apps Script)
+# Accounts Receivable and Payable Management System
 
-A web app for small businesses that tracks money coming in from customers and money going out to vendors. The data stays in a Google Sheet. Staff work in a web app with their own login.
+A role-based web application, built on Google Sheets and Apps Script, that gives small and mid-sized businesses clear control over customer collections and vendor payments.
 
-> **This is a demo project. All companies, people and amounts are fictional.**
+> **Portfolio demonstration.** All companies, people and figures shown are fictional.
 
 ![Dashboard](dashboard.png)
 
-## The problem
+## Business Challenge
 
-Small businesses often track invoices and vendor bills by hand. Follow-ups are forgotten, payments come late, and nobody can say where a bill is stuck.
+Many businesses manage invoices and vendor bills across separate spreadsheets and messages. Follow-ups are missed, payments arrive late, and it is difficult to establish where a bill is held up or who is responsible for it.
 
-## The solution
+## Solution
 
-Every invoice and every bill moves through fixed steps. Each step has a planned date, an actual date and a delay, so late work is visible at once.
+Every invoice and vendor bill follows a defined workflow. Each stage has a planned date, an actual date and an automatically calculated delay.
 
-**Money coming in:** Send invoice > Customer confirms > Follow-up > Payment received
+**Receivables:** Send Invoice → Customer Confirmation → Collection
 
-**Money going out:** Verify bill > Approve > Second approval for big bills > Plan > Release payment > Vendor confirms
+**Payables:** Verification → Approval → Final Approval (high-value bills) → Payment Planning → Payment Release → Vendor Confirmation
 
-## Features
+## Key Features
 
-- Dashboard with amounts to collect and to pay, age of balances, and a 6-month trend
-- Daily follow-up list with promised dates and broken promises
-- Payment reminders: automatic by email, or one click to open a ready WhatsApp message
-- Part payments, tax deducted (TDS), disputes, write-offs and reversals
-- Duplicate bill check, so the same vendor bill is not entered twice
-- Two-person rule: the same person cannot enter, verify, approve and pay one bill. An admin can, but it is logged
-- Separate permissions for every user
-- Document upload (PDF, JPG, PNG), ageing report, cash plan, team report, CSV download
-- Works on computer and phone
+**Receivables**
+- Daily follow-up list with promised dates and missed commitments
+- Automated email reminders, and prepared WhatsApp messages that a user reviews and sends
+- Partial receipts, tax deducted at source (TDS), disputes, write-offs and reversals
+- Statement of account for each customer with a running balance, ready to print, save as PDF or export as CSV
+- Customer credit terms, with a warning when a credit limit is exceeded
+
+**Payables**
+- Verification checklist and a second approval for high-value bills
+- Duplicate bill detection for each vendor
+- Vendor bank account verification before a bank transfer can be recorded
+- Segregation of duties: one person cannot enter, verify, approve and pay the same bill. An administrator can override this, and the override is logged
+
+**Management insight**
+- Dashboard with outstanding balances, ageing and a six-month trend
+- Collection Health score, average collection period and overdue exposure
+- Key Insights: findings generated automatically from live data, each linked to the relevant page
+- Payment rating (A to D) for every customer, based on the average number of days late
+- Cash plan showing expected inflow and outflow
+- Ageing report, team report and CSV export
+
+**Administration**
+- Individual access permissions for every user
+- Configurable stage lead times, weekly days off and holidays
+- Document storage with version history (PDF, JPG, PNG)
+
+The interface is responsive, works on desktop and mobile, and offers light and dark modes.
 
 ## Screenshots
 
-**Follow-ups: who to call today**
+**Daily follow-up list**
 ![Follow-ups](follow-ups.png)
 
-**Vendor bill with its steps**
+**Vendor bill with complete stage history**
 ![Vendor bill](vendor-bill.png)
 
-**Cash plan: expected money in and out**
+**Customer statement of account**
+![Statement of account](statement.png)
+
+**Customers with payment ratings**
+![Customers](customers.png)
+
+**Dark mode**
+![Dark mode](dark-mode.png)
+
+**Cash plan**
 ![Cash plan](cash-plan.png)
 
-**Users and permissions**
+**User access permissions**
 ![Users and permissions](users.png)
 
-**Phone view**
+**Mobile view**
 
-<img src="phone.png" width="320" alt="Follow-ups on a phone">
+<img src="phone.png" width="320" alt="Follow-up list on a mobile phone">
 
 ## Security
 
-- Login and permission are checked on the server for every request
-- Passwords are stored as salted hashes, not in the sheet
-- 5 wrong passwords lock the account for 15 minutes
-- Text typed into forms cannot run as a formula or as HTML
-- An activity log records logins, approvals, payments and changes
+- Authentication and authorisation are enforced on the server for every request
+- Passwords are stored as salted PBKDF2 hashes, separately from the spreadsheet
+- Accounts are locked for 15 minutes after five unsuccessful sign-in attempts
+- Collection staff see only their own customers by default
+- User input is protected against formula and HTML injection
+- Key actions are recorded in an activity log
 
-Do not share the Google Sheet with staff. Give them only the web app link.
+Staff should be given access to the web application only. The underlying spreadsheet should remain private to its owner.
 
-## How to install
+## Technology
 
-1. Create a new Google Sheet and open **Extensions > Apps Script**.
-2. Paste `Code.gs` into the `Code.gs` file.
-3. Add an HTML file named `Index` and paste `Index.html` into it. Save.
-4. Reload the sheet. Run **FMS > 1. Setup**, allow access, then run Setup once more.
-5. Optional: run **FMS > Load demo data** for 50 invoices and 50 bills.
-6. In Apps Script choose **Deploy > New deployment > Web app**. Execute as: **Me**. Who has access: **Anyone**.
-7. Open the link. The first login is `admin` / `1234`. **Change this password at once**, and clear the demo data before real use.
+Google Sheets · Google Apps Script · JavaScript · HTML · CSS
 
-## Tools
+The system runs within a Google account and does not require a separate server.
 
-Google Sheets, Google Apps Script, HTML, CSS, JavaScript. No paid service is needed.
+## Installation
 
-## Not included
+1. Create a new Google Sheet and open **Extensions → Apps Script**.
+2. Replace the contents of `Code.gs` with the `Code.gs` file from this repository.
+3. Add an HTML file named `Index`, paste in the contents of `Index.html`, and save.
+4. Reload the spreadsheet and run **FMS → 1. Setup**. Grant the requested permissions, then run Setup again.
+5. Optionally, run **FMS → Load demo data** to add 50 sample invoices and 50 vendor bills.
+6. In Apps Script, select **Deploy → New deployment → Web app**. Set *Execute as* to **Me** and *Who has access* to **Anyone**.
+7. Open the web app and sign in with `admin` / `1234`. **Change this password immediately**, and clear the demo data before live use.
 
-- It records payments. It does not move money or connect to a bank
-- It is not accounting or tax software
-- WhatsApp messages are not sent automatically
-- It is made for small teams and a few thousand records, not for very large data
+## Scope and Limitations
+
+- The system records payments. It does not transfer funds or connect to a bank.
+- It is not a replacement for accounting or tax software.
+- WhatsApp messages are not sent automatically.
+- It is designed for small teams and several thousand records. Larger operations should use a dedicated database.

@@ -59,7 +59,7 @@ dialog{border:0;border-radius:14px;background:var(--card);color:var(--text);padd
 .empty{color:var(--soft);padding:10px 0;margin:0}#shade{display:none}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:1150px){.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:800px){
+@media screen and (max-width:800px){
 #app{display:block}main{padding:14px 14px 40px}.two{grid-template-columns:minmax(0,1fr)}.kpis,.ask,.kpis.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi{padding:11px 13px}.kpi b,.tile b{font-size:20px}.tile i{display:none}
 #nav{position:fixed;z-index:8;left:0;top:0;width:264px;transform:translateX(-100%);visibility:hidden}#nav button{min-height:44px;font-size:15px}
 #app.open #nav{transform:none;visibility:visible}#app.open #shade{display:block;position:fixed;inset:0;z-index:7;background:#0b1630a6}
@@ -73,16 +73,29 @@ table.fold thead{display:none}table.fold tr{display:block;border-bottom:1px soli
 .cols{display:flex;gap:8px;margin:8px 0 14px;border-bottom:0}.cols>div{flex:1;min-width:0;text-align:center}.pair{display:flex;height:170px;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--line);margin-bottom:5px}.pair i{width:min(24px,42%);border-radius:4px 4px 0 0}
 td .link{white-space:nowrap}a.btn{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none}
 @media(max-width:1000px){.two.even{grid-template-columns:minmax(0,1fr)}}
+:root{--link:#2458d3;--hover:#f5f8ff;--chip:#e6ecf8}
+.link{color:var(--link)}tbody tr:hover{background:var(--hover)}.tag{background:var(--chip)}.alarm{color:var(--warn)}
+:root.dark{color-scheme:dark;--ink:#eaf0fc;--bg:#0e1626;--card:#18233a;--text:#dce5f5;--soft:#a3b1ca;--line:#2d3b57;--main:#2f67e0;--bad:#ff9a92;--badbg:#4a1f22;--good:#7fdcaa;--goodbg:#173d2c;--warn:#ffd27a;--warnbg:#44340f;--link:#8fb4ff;--hover:#1f2c47;--chip:#2a3854}
+.dark #toast{background:#33466e}.dark #nav{border-right:1px solid var(--line)}
+.health{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:14px;margin-bottom:14px}.health .card{margin:0}
+.ring{display:flex;gap:18px;align-items:center}.ring svg{width:128px;flex:none}.ring dl{flex:1}.ring dd{font-weight:600;font-variant-numeric:tabular-nums}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tips>*{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--bar);border-radius:8px;padding:9px 13px;font-size:14px;background:var(--card)}.tips strong{display:block}.tips .bad{border-left-color:#d92d2d}.tips .warn{border-left-color:#f2a600}.tips .good{border-left-color:#17803f}
+.grade{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:6px;padding:1px 7px;color:#fff;background:#53617a}.grade.A{background:#17803f}.grade.B{background:#1a56c4}.grade.C{background:#a35a00}.grade.D{background:#b81d1d}
+#nav button.phone{display:none}@media screen and (max-width:800px){#nav button.phone{display:flex}}
+@media(max-width:1000px){.health{grid-template-columns:minmax(0,1fr)}}@media(max-width:800px){.tips{grid-template-columns:minmax(0,1fr)}.ring svg{width:104px}}
+@page{size:A4;margin:12mm}@media print{.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.kpis.many{grid-template-columns:repeat(3,minmax(0,1fr))!important}.two.even{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tile b,.many .tile b{font-size:17px}.tile i{display:none}:root,:root.dark{color-scheme:light;--ink:#14284b;--bg:#fff;--card:#fff;--text:#1f2a3d;--soft:#566378;--line:#d9e0ec;--bad:#b3261e;--badbg:#fde7e5;--good:#1e7b4d;--goodbg:#e2f3ea;--warn:#8a5a00;--warnbg:#fff1d1;--link:#14284b;--chip:#e6ecf8}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#nav,#top,#toast,#shade,.noprint,.alarm,main .top button,.top input{display:none!important}#app{display:block!important}main{padding:0;max-width:none}.card,.tile,.health{break-inside:avoid}.long{break-inside:auto}.scroll{overflow:visible}.link{text-decoration:none}thead{display:table-header-group}tr{break-inside:avoid}}
+dl{grid-template-columns:minmax(0,max-content) minmax(90px,1fr)!important}
 </style>
 </head>
 <body>
 <div id="login">
   <form id="loginForm">
-    <h1>Accounts &amp; Finance</h1><p class="soft">Log in to see your work</p>
+    <h1>Accounts &amp; Finance</h1><p class="soft">Sign in to access your workspace</p>
     <label>User ID<input name="user" autocomplete="username" autocapitalize="none" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <div class="msg" role="alert"></div>
-    <button class="main" style="width:100%">Log in</button>
+    <button class="main" style="width:100%">Sign in</button>
   </form>
 </div>
 <div id="app" hidden style="display:none"><nav id="nav" aria-label="Main"></nav><div id="shade"></div><div id="right"><header id="top"></header><main id="main" tabindex="-1"></main></div></div>
@@ -91,6 +104,10 @@ td .link{white-space:nowrap}a.btn{display:inline-flex;align-items:center;min-hei
 
 <script>
 'use strict';
+/** Light or dark. The choice stays in this browser. */
+function theme(dark) { document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('fin-theme', dark ? 'dark' : 'light'); } catch (e) {} }
+try { if (localStorage.getItem('fin-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+function isDark() { return document.documentElement.classList.contains('dark'); }
 var ME = null, TOKEN = '', PAGE = '', TICKET = 0;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 // All text from the server goes through esc() before it becomes HTML.
@@ -108,10 +125,10 @@ function call(action, payload, requestId) {
   return new Promise(function (yes, no) {
     google.script.run.withSuccessHandler(function (r) {
       if (r && r.ok) return yes(r.data);
-      var e = new Error(r ? r.error : 'No answer from the server'); e.code = r && r.code;
+      var e = new Error(r ? r.error : 'The server did not respond'); e.code = r && r.code;
       if (e.code === 'LOGIN') showLogin(e.message);
       no(e);
-    }).withFailureHandler(function () { no(new Error('No connection. Check your internet and try again.')); }).api(action, TOKEN, payload || {}, requestId || '');
+    }).withFailureHandler(function () { no(new Error('Unable to connect. Please check your internet connection and try again.')); }).api(action, TOKEN, payload || {}, requestId || '');
   });
 }
 
@@ -128,15 +145,20 @@ $('#loginForm').onsubmit = function (ev) {
 };
 function start(me) {
   ME = me; $('#login').style.display = 'none'; $('#app').hidden = false; $('#app').style.display = '';
-  if (me.mustChange) { $('#nav').innerHTML = $('#top').innerHTML = ''; $('#main').innerHTML = '<h1>Set your own password</h1>'; return askPassword(true); }
+  if (me.mustChange) { $('#nav').innerHTML = $('#top').innerHTML = ''; $('#main').innerHTML = '<h1>Set Your Password</h1>'; return askPassword(true); }
   var pages = PAGES.filter(function (p) { return allowed(p); });
-  $('#nav').innerHTML = '<b>' + esc(me.company) + '</b>' + pages.map(function (p) { return (p.group ? '<small>' + p.group + '</small>' : '') + '<button data-page="' + p.id + '"><i aria-hidden="true">' + p.icon + '</i>' + p.name + '</button>'; }).join('');
-  $('#top').innerHTML = '<button id="burger" aria-label="Open menu">☰ Menu</button>' + (allowed({ id: 'invoices' }) ? '<input class="wide" id="find" type="search" placeholder="Search invoice or customer" aria-label="Search invoices">' : '') +
-    '<div class="who"><strong>' + esc(me.name) + '</strong>' + esc(me.role) + '</div><button id="bell" aria-label="Notifications">🔔</button><button id="key">My login</button><button id="out">Log out</button>';
+  $('#nav').innerHTML = '<b>' + esc(me.company) + '</b>' + pages.map(function (p) { return (p.group ? '<small>' + p.group + '</small>' : '') + '<button data-page="' + p.id + '"><i aria-hidden="true">' + p.icon + '</i>' + p.name + '</button>'; }).join('') + '<button id="theme2" class="phone"></button>';
+  function label() {
+    var name = isDark() ? 'Light Mode' : 'Dark Mode', icon = isDark() ? '☀️' : '🌙';
+    $('#theme2').innerHTML = '<i aria-hidden="true">' + icon + '</i>' + name; $('#theme').textContent = icon; $('#theme').title = name; $('#theme').setAttribute('aria-label', name);
+  }
+  $('#top').innerHTML = '<button id="burger" aria-label="Open menu">☰ Menu</button>' + (allowed({ id: 'invoices' }) ? '<input class="wide" id="find" type="search" placeholder="Search invoices or customers" aria-label="Search invoices">' : '') +
+    '<div class="who"><strong>' + esc(me.name) + '</strong>' + esc(me.role) + '</div><button id="theme" class="wide"></button><button id="bell" aria-label="Notifications">🔔</button><button id="key">Account</button><button id="out">Sign out</button>';
+  label(); $('#theme').onclick = $('#theme2').onclick = function () { theme(!isDark()); label(); };
   $('#burger').onclick = function () { $('#app').classList.add('open'); };
   $('#bell').onclick = showAlerts; $('#key').onclick = function () { askPassword(false); }; $('#out').onclick = function () { account('logout'); };
   if ($('#find')) $('#find').onkeydown = function (ev) { if (ev.key === 'Enter') go('invoices', { q: this.value }); };
-  alerts(); pages.length ? go(pages[0].id) : $('#main').innerHTML = '<p class="empty">No page is allowed for you yet. Ask the admin.</p>';
+  alerts(); pages.length ? go(pages[0].id) : $('#main').innerHTML = '<p class="empty">No pages have been assigned to your account yet. Please contact your administrator.</p>';
 }
 function allowed(p) { return ME.perms.indexOf(p.id) >= 0 || (p.id === 'approve' && ME.perms.indexOf('final') >= 0); }
 $('#nav').onclick = function (ev) { var b = ev.target.closest('[data-page]'); if (b) { $('#app').classList.remove('open'); go(b.dataset.page); } };
@@ -152,22 +174,22 @@ function alerts() {
 }
 function showAlerts() {
   var d = $('#dlg'), list = alerts.list || [];
-  d.innerHTML = '<h2>Notifications</h2><div style="display:grid;gap:8px">' + (list.map(function (x) { return '<button data-to="' + x.page + '" style="text-align:left"><strong>' + x.count + '</strong> ' + esc(x.text) + '</button>'; }).join('') || '<p class="empty">Nothing is waiting</p>') + '<button class="main">Close</button></div>';
+  d.innerHTML = '<h2>Notifications</h2><div style="display:grid;gap:8px">' + (list.map(function (x) { return '<button data-to="' + x.page + '" style="text-align:left"><strong>' + x.count + '</strong> ' + esc(x.text) + '</button>'; }).join('') || '<p class="empty">You have no pending notifications</p>') + '<button class="main">Close</button></div>';
   d.querySelectorAll('button').forEach(function (b) { b.onclick = function () { d.close(); if (b.dataset.to) go(b.dataset.to); }; }); d.showModal();
 }
 function account(what) {
-  if (what === 'logout') call('logout').catch(function () {}).then(function () { showLogin('You are logged out'); });
+  if (what === 'logout') call('logout').catch(function () {}).then(function () { showLogin('You have been signed out'); });
 }
 function askPassword(first) {
-  ask('Change password', [{ k: 'old', t: first ? 'Temporary password' : 'Current password', type: 'password' }, { k: 'next', t: 'New password (6 or more characters)', type: 'password' }, { k: 'again', t: 'New password again', type: 'password' }],
-    function (v) { if (v.next !== v.again) return Promise.reject(new Error('The two new passwords are different')); return { action: 'changePassword', data: { old: v.old, next: v.next } }; },
-    function () { showLogin('Password changed. Log in with the new password.'); }, 'Save password', first ? function () { showLogin(''); } : null);
+  ask('Change password', [{ k: 'old', t: first ? 'Temporary password' : 'Current password', type: 'password' }, { k: 'next', t: 'New password (at least 6 characters)', type: 'password' }, { k: 'again', t: 'Confirm new password', type: 'password' }],
+    function (v) { if (v.next !== v.again) return Promise.reject(new Error('The new passwords do not match')); return { action: 'changePassword', data: { old: v.old, next: v.next } }; },
+    function () { showLogin('Password updated. Please sign in with your new password.'); }, 'Update password', first ? function () { showLogin(''); } : null);
 }
 
 /* ---------- form dialog ---------- */
 function field(f) {
   var a = ' name="' + f.k + '"' + (f.opt ? '' : ' required'), v = esc(f.v);
-  if (f.type === 'select') return '<label>' + f.t + '<select' + a + '>' + (f.v === undefined ? '<option value="">Choose</option>' : '') + f.list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (o[0] === f.v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  if (f.type === 'select') return '<label>' + f.t + '<select' + a + '>' + (f.v === undefined ? '<option value="">Select</option>' : '') + f.list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (o[0] === f.v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   if (f.type === 'area') return '<label>' + f.t + '<textarea rows="3"' + a + '>' + v + '</textarea></label>';
   if (f.type === 'many') return '<fieldset><legend>' + f.t + '</legend>' + f.list.map(function (o) { return '<label class="check"><input type="checkbox" data-many="' + f.k + '" value="' + esc(o[0]) + '"' + (f.v && f.v.indexOf(o[0]) >= 0 ? ' checked' : '') + '>' + esc(o[1]) + '</label>'; }).join('') + '</fieldset>';
   return '<label>' + f.t + '<input type="' + (f.type || 'text') + '"' + a + ' value="' + v + '"' + (f.type === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + (f.max ? ' max="' + f.max + '"' : '') + (f.min ? ' min="' + f.min + '"' : '') + (f.type === 'password' ? ' autocomplete="' + (f.k === 'old' ? 'current' : 'new') + '-password"' : '') + '></label>';
@@ -187,7 +209,7 @@ function ask(title, fields, build, done, ok, cancel) {
   };
   if (!d.open) d.showModal();
 }
-function saved(t) { toast(t || 'Saved'); alerts(); go(PAGE, go.arg); }
+function saved(t) { toast(t || 'Changes saved'); alerts(); go(PAGE, go.arg); }
 function quick(btn, action, data, text) { // one-tap action without a form
   btn.disabled = true; btn.dataset.rid = btn.dataset.rid || newId();
   call(action, data, btn.dataset.rid).then(function (r) { saved(typeof text === 'function' ? text(r) : text); }).catch(function (e) { btn.disabled = false; toast(e.message); if (e.code === 'CHANGED') go(PAGE, go.arg); });
@@ -210,12 +232,12 @@ function monthLoad(action) { return function (a) { go.arg = a || { month: thisMo
 function perfLoad(a) { var t = new Date(); go.arg = a || { from: ymd(new Date(t.getFullYear(), t.getMonth(), 1)), to: ymd(t) }; return call('team', go.arg); }
 var PAGES = [
   { id: 'dashboard', icon: '🏠', name: 'Dashboard', load: monthLoad('dashboard'), draw: drawDashboard },
-  { id: 'followup', group: 'Money coming in', icon: '📞', name: 'Follow-ups', load: load('followups'), draw: drawFollow },
+  { id: 'followup', group: 'Receivables', icon: '📞', name: 'Follow-ups', load: load('followups'), draw: drawFollow },
   { id: 'invoices', icon: '🧾', name: 'Invoices', load: function () { return call('invoices'); }, draw: drawInvoices },
-  { id: 'receipts', icon: '💰', name: 'Money Received', load: load('receipts'), draw: drawReceipts },
+  { id: 'receipts', icon: '💰', name: 'Receipts', load: load('receipts'), draw: drawReceipts },
   { id: 'customers', icon: '🏢', name: 'Customers', load: load('customers'), draw: drawCustomers },
   { id: 'ageing', icon: '⏳', name: 'Ageing Report', load: load('ageing'), draw: drawAgeing },
-  { id: 'bills', group: 'Money going out', icon: '📥', name: 'Vendor Bills', load: load('bills', { page: 'bills' }), draw: drawBills },
+  { id: 'bills', group: 'Payables', icon: '📥', name: 'Vendor Bills', load: load('bills', { page: 'bills' }), draw: drawBills },
   { id: 'verify', icon: '🔍', name: 'Bill Verification', load: load('bills', { page: 'verify' }), draw: drawBills },
   { id: 'approve', icon: '👍', name: 'Bill Approval', load: load('bills', { page: 'approve' }), draw: drawBills },
   { id: 'payments', icon: '💸', name: 'Payment Release', load: load('bills', { page: 'payments' }), draw: drawBills },
@@ -228,23 +250,24 @@ var PAGES = [
   { id: 'settings', icon: '⚙️', name: 'Settings', load: load('settings'), draw: drawSettings }
 ];
 var DETAIL = {
+  statement: { id: 'statement', load: function (id) { return call('statement', { id: id }); }, draw: drawStatement },
   invoice: { id: 'invoice', load: function (id) { return call('invoice', { id: id }); }, draw: drawInvoice },
   bill: { id: 'bill', load: function (id) { return call('bill', { id: id }); }, draw: drawBill }
 };
 
 function go(id, arg) {
   var p = DETAIL[id] || PAGES.filter(function (x) { return x.id === id; })[0], m = $('#main'), ticket = ++TICKET, same = PAGE === id;
-  if (!p || (!DETAIL[id] && !allowed(p))) return toast('You do not have this page');
+  if (!p || (!DETAIL[id] && !allowed(p))) return toast('You do not have access to this page');
   if (DETAIL[id] && !DETAIL[PAGE]) go.back = PAGE;
   PAGE = id; go.arg = arg;
   document.querySelectorAll('#nav [data-page]').forEach(function (b) { b.dataset.page === (DETAIL[id] ? go.back : id) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (!same) { m.innerHTML = '<p class="soft">Loading...</p>'; window.scrollTo(0, 0); }
   p.load(arg).then(function (d) { if (ticket === TICKET && ME) p.draw(m, d); }).catch(function (e) {
     if (ticket !== TICKET || !ME) return;
-    m.innerHTML = '<div class="card"><h2>This page could not open</h2><p>' + esc(e.message) + '</p><button class="main">Try again</button></div>'; $('button', m).onclick = function () { go(id, arg); };
+    m.innerHTML = '<div class="card"><h2>This page could not be loaded</h2><p>' + esc(e.message) + '</p><button class="main">Try again</button></div>'; $('button', m).onclick = function () { go(id, arg); };
   });
 }
-$('#main').addEventListener('click', function (ev) { var b = ev.target.closest('[data-invoice],[data-bill],[data-go]'); if (!b) return; b.dataset.invoice ? go('invoice', b.dataset.invoice) : b.dataset.bill ? go('bill', b.dataset.bill) : go(b.dataset.go, b.dataset.arg ? { status: b.dataset.arg } : undefined); });
+$('#main').addEventListener('click', function (ev) { var b = ev.target.closest('[data-invoice],[data-bill],[data-go],[data-customer],[data-print]'); if (!b) return; 'print' in b.dataset ? window.print() : b.dataset.customer ? go('statement', b.dataset.customer) : b.dataset.invoice ? go('invoice', b.dataset.invoice) : b.dataset.bill ? go('bill', b.dataset.bill) : go(b.dataset.go, b.dataset.arg ? { status: b.dataset.arg } : undefined); });
 
 /* ---------- small parts ---------- */
 function monthBar(value) { return '<span class="row" id="mon"><button type="button" data-step="-1" aria-label="Previous month">◀</button><input type="month" class="inline" aria-label="Month" value="' + esc(value) + '" max="' + thisMonth() + '"><button type="button" data-step="1" aria-label="Next month">▶</button></span>'; }
@@ -273,6 +296,11 @@ function csv(name, heads, rows) {
 function save(blob, name) { var url = URL.createObjectURL(blob), l = document.createElement('a'); l.href = url; l.download = name; l.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); }
 
 /* ---------- dashboard ---------- */
+function healthBox(h) {
+  var v = h.health, c = 2 * Math.PI * 50, colour = v >= 70 ? '#17803f' : v >= 40 ? '#f2a600' : '#d92d2d', word = v >= 70 ? 'Healthy' : v >= 40 ? 'Needs attention' : 'At risk';
+  var ring = v === null ? '<p class="empty">No open invoices</p>' : '<div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="' + v + '% of receivables are within the due date"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="60" cy="60" r="50" fill="none" stroke="' + colour + '" stroke-width="13" stroke-dasharray="' + (c * v / 100) + ' ' + c + '" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="25" font-weight="700" fill="var(--ink)">' + v + '%</text></svg><div><p><strong>' + word + '</strong></p><p class="small soft">Share of receivables within the due date</p>' + facts([['Average collection period', h.dso === null ? '-' : h.dso + ' days'], ['Overdue more than 60 days', brief(h.over60)]]) + '</div></div>';
+  return '<div class="health"><section class="card"><h2>Collection Health</h2>' + ring + '</section><section class="card"><h2>Key Insights</h2><div class="tips">' + (h.list.map(function (x) { var link = has(x.page), t = link ? 'button' : 'div'; return '<' + t + (link ? ' data-go="' + x.page + '"' : '') + ' class="' + x.kind + '"><strong>' + esc(x.title) + '</strong>' + esc(x.text).replace(/Rs /g, '₹') + '</' + t + '>'; }).join('') || '<p class="empty">No issues require attention</p>') + '</div></section></div>';
+}
 function drawDashboard(m, d) {
   var k = d.kpis, x = d.month, hour = new Date().getHours(), top = Math.max.apply(null, d.trend.map(function (r) { return Math.max(r.received, r.paid); }).concat(1));
   function ageBox(title, list, page) {
@@ -281,34 +309,35 @@ function drawDashboard(m, d) {
   }
   function steps(flow) {
     var list = d.stages.filter(function (s) { return s.flow === flow; }), max = Math.max.apply(null, d.stages.map(function (s) { return s.total; }).concat(1));
-    return list.map(function (s) { var ok = s.total - s.late; return '<div class="bar"><span>' + s.name + '</span><span class="track">' + (ok ? '<i class="n" style="width:' + ok / max * 100 + '%" title="On time: ' + ok + '"></i>' : '') + (s.late ? '<i class="l" style="width:' + s.late / max * 100 + '%" title="Late: ' + s.late + '"></i>' : '') + '</span><span class="small">' + s.total + (s.late ? ' (' + s.late + ' late)' : '') + '</span></div>'; }).join('');
+    return list.map(function (s) { var ok = s.total - s.late; return '<div class="bar"><span>' + s.name + '</span><span class="track">' + (ok ? '<i class="n" style="width:' + ok / max * 100 + '%" title="On time: ' + ok + '"></i>' : '') + (s.late ? '<i class="l" style="width:' + s.late / max * 100 + '%" title="Overdue: ' + s.late + '"></i>' : '') + '</span><span class="small">' + s.total + (s.late ? ' (' + s.late + ' overdue)' : '') + '</span></div>'; }).join('');
   }
-  m.innerHTML = (ME.start ? '<div class="alarm"><span><strong>Your password is still 1234.</strong> Anyone can guess it. Change it before real use.</span><button class="main" id="fix">Change password</button></div>' : '') +
-    '<div class="hello"><h1>' + (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + ', ' + esc(ME.name) + '</h1><p>' + day(TODAY) + ' &middot; ' + k.follow + ' follow-ups due, ' + k.approve + ' bills waiting for approval</p></div>' +
-    '<h2 class="part in">Money coming in</h2><div class="kpis">' + tile(1, 'To collect', brief(k.receivable), 'All open invoices', 'invoices', 'Open', '🧾') + tile(6, 'Collection late', brief(k.arLate), 'Past the due date', 'invoices', 'Late', '⏰') + tile(4, 'Follow-ups due', k.follow, k.broken + ' promises broken', 'followup', '', '📞') + tile(5, 'In dispute', brief(k.disputed), 'Customer does not agree', 'invoices', 'Disputed', '⚠️') + '</div>' +
-    '<h2 class="part out">Money going out</h2><div class="kpis">' + tile(4, 'To pay', brief(k.payable), 'All open bills', 'bills', 'Open', '📥') + tile(6, 'Payment late', brief(k.apLate), 'Past the due date', 'bills', 'Late', '⏰') + tile(3, 'Due in 7 days', brief(k.soon), 'Bills not late yet', 'cashplan', '', '📅') + tile(8, 'Waiting for a decision', k.verify + k.approve, k.verify + ' to verify, ' + k.approve + ' to approve', has('approve') ? 'approve' : 'verify', '', '👍') + '</div>' +
-    '<section class="card"><div class="top" style="margin-bottom:12px"><h2 style="margin:0">' + esc(monthName(x.key)) + '</h2>' + monthBar(x.key) + '</div><div class="kpis many">' + tile(1, 'Invoices made', brief(x.invoiced), x.invoices + ' invoices') + tile(2, 'Collected', brief(x.collected), x.receipts + ' entries') + tile(5, 'Bills received', brief(x.billed), x.bills + ' bills') + tile(4, 'Paid to vendors', brief(x.paid), x.payments + ' payments') + tile(7, 'Follow-ups made', x.follow, 'Calls and messages') + tile(9, 'Steps on time', pct(x.ontime), 'of ' + x.steps + ' finished') + '</div></section>' +
-    '<div class="two even"><section class="card"><h2>How old is the balance</h2>' + ageBox('To collect', d.ageAR) + '<div style="height:18px"></div>' + ageBox('To pay', d.ageAP) + '</section>' +
-    '<section class="card"><h2>Received and paid, last 6 months</h2>' + legend([['g', 'Received'], ['o', 'Paid to vendors']]) + '<div class="cols">' + d.trend.map(function (r) { return '<div><span class="pair"><i class="g" style="height:' + Math.max(1, r.received / top * 100) + '%" title="Received: ' + money(r.received) + '"></i><i class="o" style="height:' + Math.max(1, r.paid / top * 100) + '%" title="Paid: ' + money(r.paid) + '"></i></span><span class="small">' + monthName(r.key, true) + '</span></div>'; }).join('') + '</div><div class="scroll"><table class="small"><tbody><tr><th>Received</th>' + d.trend.map(function (r) { return '<td class="num">' + brief(r.received) + '</td>'; }).join('') + '</tr><tr><th>Paid</th>' + d.trend.map(function (r) { return '<td class="num">' + brief(r.paid) + '</td>'; }).join('') + '</tr></tbody></table></div></section></div>' +
-    '<div class="two even"><section class="card"><h2>Collection steps</h2>' + legend([['n', 'On time'], ['l', 'Late']]) + steps('AR') + '</section><section class="card"><h2>Vendor payment steps</h2>' + legend([['n', 'On time'], ['l', 'Late']]) + steps('AP') + '</section></div>' +
-    '<div class="two even"><section class="card"><h2>Customers with the most late money</h2>' + table(['Customer', '#Invoices', '#Late amount'], d.top.map(function (r) { return [esc(r.name), r.count, money(r.amount)]; }), 'No late customer') + '</section><section class="card"><h2>Oldest late vendor bills</h2>' + table(['Bill', 'Vendor', '#Balance', 'Step', 'Delay'], d.bills.map(function (b) { return [has('bills') ? billLink(b.id, b.no) : esc(b.no), esc(b.vendor), money(b.balance), esc(b.stage), late(b.late)]; }), 'No late bill') + '</section></div>';
+  m.innerHTML = (ME.start ? '<div class="alarm"><span><strong>You are using the default password.</strong> Please change it to keep your account secure.</span><button class="main" id="fix">Change password</button></div>' : '') +
+    '<div class="hello"><h1>' + (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + ', ' + esc(ME.name) + '</h1><p>' + day(TODAY) + ' &middot; ' + k.follow + ' follow-ups due, ' + k.approve + ' bills awaiting approval</p></div>' +
+    '<h2 class="part in">Receivables</h2><div class="kpis">' + tile(1, 'Total Receivable', brief(k.receivable), 'All open invoices', 'invoices', 'Open', '🧾') + tile(6, 'Overdue Receivables', brief(k.arLate), 'Past the due date', 'invoices', 'Late', '⏰') + tile(4, 'Follow-ups Due', k.follow, k.broken + ' missed commitments', 'followup', '', '📞') + tile(5, 'In Dispute', brief(k.disputed), 'Under review with the customer', 'invoices', 'Disputed', '⚠️') + '</div>' +
+    '<h2 class="part out">Payables</h2><div class="kpis">' + tile(4, 'Total Payable', brief(k.payable), 'All open bills', 'bills', 'Open', '📥') + tile(6, 'Overdue Payables', brief(k.apLate), 'Past the due date', 'bills', 'Late', '⏰') + tile(3, 'Due Within 7 Days', brief(k.soon), 'Upcoming bills', 'cashplan', '', '📅') + tile(8, 'Pending Decisions', k.verify + k.approve, k.verify + ' to verify, ' + k.approve + ' to approve', has('approve') ? 'approve' : 'verify', '', '👍') + '</div>' +
+    healthBox(d.insights) +
+    '<section class="card"><div class="top" style="margin-bottom:12px"><h2 style="margin:0">' + esc(monthName(x.key)) + '</h2>' + '<span class="row">' + monthBar(x.key) + '<button class="noprint" data-print>Print / PDF</button></span></div><div class="kpis many">' + tile(1, 'Invoices Issued', brief(x.invoiced), x.invoices + ' invoices') + tile(2, 'Collections Received', brief(x.collected), x.receipts + ' receipts') + tile(5, 'Bills Received', brief(x.billed), x.bills + ' bills') + tile(4, 'Paid to Vendors', brief(x.paid), x.payments + ' payments') + tile(7, 'Follow-ups Completed', x.follow, 'Calls and messages') + tile(9, 'On-Time Completion', pct(x.ontime), 'of ' + x.steps + ' completed') + '</div></section>' +
+    '<div class="two even"><section class="card"><h2>Ageing of Outstanding Balances</h2>' + ageBox('Total Receivable', d.ageAR) + '<div style="height:18px"></div>' + ageBox('Total Payable', d.ageAP) + '</section>' +
+    '<section class="card"><h2>Receipts and Payments: Last 6 Months</h2>' + legend([['g', 'Received'], ['o', 'Paid to Vendors']]) + '<div class="cols">' + d.trend.map(function (r) { return '<div><span class="pair"><i class="g" style="height:' + Math.max(1, r.received / top * 100) + '%" title="Received: ' + money(r.received) + '"></i><i class="o" style="height:' + Math.max(1, r.paid / top * 100) + '%" title="Paid: ' + money(r.paid) + '"></i></span><span class="small">' + monthName(r.key, true) + '</span></div>'; }).join('') + '</div><div class="scroll"><table class="small"><tbody><tr><th>Received</th>' + d.trend.map(function (r) { return '<td class="num">' + brief(r.received) + '</td>'; }).join('') + '</tr><tr><th>Paid</th>' + d.trend.map(function (r) { return '<td class="num">' + brief(r.paid) + '</td>'; }).join('') + '</tr></tbody></table></div></section></div>' +
+    '<div class="two even"><section class="card"><h2>Collection Stages</h2>' + legend([['n', 'On time'], ['l', 'Overdue']]) + steps('AR') + '</section><section class="card"><h2>Vendor Payment Stages</h2>' + legend([['n', 'On time'], ['l', 'Overdue']]) + steps('AP') + '</section></div>' +
+    '<div class="two even"><section class="card"><h2>Customers with the Highest Overdue Balance</h2>' + table(['Customer', '#Invoices', '#Overdue Amount'], d.top.map(function (r) { return [esc(r.name), r.count, money(r.amount)]; }), 'No customer balances are overdue') + '</section><section class="card"><h2>Longest Overdue Vendor Bills</h2>' + table(['Bill', 'Vendor', '#Balance', 'Stage', 'Delay'], d.bills.map(function (b) { return [has('bills') ? billLink(b.id, b.no) : esc(b.no), esc(b.vendor), money(b.balance), esc(b.stage), late(b.late)]; }), 'No vendor bills are overdue') + '</section></div>';
   monthClicks();
   if ($('#fix')) $('#fix').onclick = function () { askPassword(false); };
 }
 
 /* ---------- collection ---------- */
 function askReceive(r) {
-  ask('Money received: ' + r.no, [{ k: 'amount', t: 'Amount received, ₹ (balance ' + money(r.balance) + ')', type: 'number', v: r.balance }, { k: 'tds', t: 'TDS cut by the customer, ₹ (optional)', type: 'number', opt: 1 }, { k: 'date', t: 'Received on', type: 'date', v: TODAY, max: TODAY }, { k: 'mode', t: 'Mode', type: 'select', list: ME.lists.modes, v: 'Bank transfer' }, { k: 'ref', t: 'UTR, cheque or receipt number', opt: 1 }, { k: 'note', t: 'Note (optional)', opt: 1 }],
-    function (v) { return { action: 'receiptSave', data: Object.assign({ id: r.id }, v) }; }, function (x) { saved(x.status === 'Paid' ? 'Saved. The invoice is fully paid' : 'Saved. Balance ' + money(x.balance)); });
+  ask('Record Receipt: ' + r.no, [{ k: 'amount', t: 'Amount received, ₹ (balance ' + money(r.balance) + ')', type: 'number', v: r.balance }, { k: 'tds', t: 'TDS deducted by the customer, ₹ (optional)', type: 'number', opt: 1 }, { k: 'date', t: 'Date received', type: 'date', v: TODAY, max: TODAY }, { k: 'mode', t: 'Mode', type: 'select', list: ME.lists.modes, v: 'Bank transfer' }, { k: 'ref', t: 'UTR, cheque or receipt number', opt: 1 }, { k: 'note', t: 'Note (optional)', opt: 1 }],
+    function (v) { return { action: 'receiptSave', data: Object.assign({ id: r.id }, v) }; }, function (x) { saved(x.status === 'Paid' ? 'Receipt recorded. The invoice is fully paid' : 'Receipt recorded. Remaining balance ' + money(x.balance)); });
 }
 function askFollow(r) {
-  ask('Follow-up: ' + r.no + ', ' + r.customer, [{ k: 'channel', t: 'How', type: 'select', list: ME.lists.channels, v: 'Call' }, { k: 'result', t: 'Result', type: 'select', list: ME.lists.results }, { k: 'next', t: 'Promised date, or next follow-up date', type: 'date', min: TODAY }, { k: 'amount', t: 'Promised amount, ₹ (empty = full balance)', type: 'number', opt: 1 }, { k: 'note', t: 'What did the customer say (needed for Call later and Dispute)', type: 'area', opt: 1 }],
+  ask('Follow-up: ' + r.no + ', ' + r.customer, [{ k: 'channel', t: 'Channel', type: 'select', list: ME.lists.channels, v: 'Call' }, { k: 'result', t: 'Result', type: 'select', list: ME.lists.results }, { k: 'next', t: 'Promised date or next follow-up date', type: 'date', min: TODAY }, { k: 'amount', t: 'Promised amount, ₹ (leave blank for the full balance)', type: 'number', opt: 1 }, { k: 'note', t: 'Customer response (required for Call later and Dispute)', type: 'area', opt: 1 }],
     function (v) { return { action: 'followSave', data: Object.assign({ id: r.id }, v) }; });
 }
 function askRemind(r) {
   call('reminder', { id: r.id }).then(function (x) {
     var d = $('#dlg'), wa = x.phone ? 'https://wa.me/' + encodeURIComponent(x.phone) + '?text=' + encodeURIComponent(x.body) : '', id = newId();
-    d.innerHTML = '<h2>Payment reminder</h2><p class="small soft">Read it before sending.</p><textarea rows="12" readonly aria-label="Message">' + esc(x.body) + '</textarea><p class="small" style="margin-top:10px">' + (x.to ? 'Email: ' + esc(x.to) : wa ? 'This customer has no email.' : 'This customer has no email or phone number. Add it in Customers.') + '</p><div class="msg" role="alert"></div><div class="row">' + (x.to ? '<button class="main" id="mail">Send email</button>' : '') + (wa ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(wa) + '">Open WhatsApp</a>' : '') + '<button id="shut">Close</button></div>';
+    d.innerHTML = '<h2>Payment Reminder</h2><p class="small soft">Please review the message before sending.</p><textarea rows="12" readonly aria-label="Message">' + esc(x.body) + '</textarea><p class="small" style="margin-top:10px">' + (x.to ? 'Email: ' + esc(x.to) : wa ? 'No email address is on file for this customer.' : 'No email address or phone number is on file for this customer. Please add one under Customers.') + '</p><div class="msg" role="alert"></div><div class="row">' + (x.to ? '<button class="main" id="mail">Send email</button>' : '') + (wa ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(wa) + '">Open WhatsApp</a>' : '') + '<button id="shut">Close</button></div>';
     $('#shut', d).onclick = function () { d.close(); };
     if (x.to) $('#mail', d).onclick = function () { var b = this; b.disabled = true; call('reminderSend', { id: r.id }, id).then(function () { d.close(); saved('Email sent'); }).catch(function (e) { b.disabled = false; $('.msg', d).textContent = e.message; if (e.code) id = newId(); }); };
     d.oncancel = null; d.showModal();
@@ -321,120 +350,131 @@ function rowButtons(m, list) {
 function drawFollow(m, d) {
   var now = d.rows.filter(function (r) { return r.when === 'now' || r.broken; }), later = d.rows.filter(function (r) { return !(r.when === 'now' || r.broken); }), all = now.concat(later);
   function rows(list, from) {
-    return table(['Invoice', 'Customer', '#Balance', 'Due', 'Next follow-up', 'Last note', ''], list.map(function (r, n) {
+    return table(['Invoice', 'Customer', '#Balance', 'Due', 'Next Follow-up', 'Latest Note', ''], list.map(function (r, n) {
       var i = from + n;
-      return [has('invoices') ? invLink(r.id, r.no) : esc(r.no), '<strong>' + esc(r.customer) + '</strong><br><span class="small soft">' + esc([r.contact, r.phone].filter(Boolean).join(', ')) + '</span>', money(r.balance), day(r.due) + ' ' + late(r.late), day(r.next) + (r.broken ? ' <span class="tag bad">Promise broken</span>' : r.promise ? ' <span class="tag good">Promised</span>' : '') + (r.status === 'Disputed' ? ' ' + statusTag(r.status) : ''), esc(r.note),
-        '<span class="row"><button class="main" data-act="f" data-i="' + i + '">Follow up</button><button data-act="w" data-i="' + i + '">Remind</button>' + (can('receiptSave') ? '<button data-act="r" data-i="' + i + '">Received</button>' : '') + '</span>'];
-    }), 'Nothing here');
+      return [has('invoices') ? invLink(r.id, r.no) : esc(r.no), '<strong>' + esc(r.customer) + '</strong><br><span class="small soft">' + esc([r.contact, r.phone].filter(Boolean).join(', ')) + '</span>', money(r.balance), day(r.due) + ' ' + late(r.late), day(r.next) + (r.broken ? ' <span class="tag bad">Commitment missed</span>' : r.promise ? ' <span class="tag good">Promised</span>' : '') + (r.status === 'Disputed' ? ' ' + statusTag(r.status) : ''), esc(r.note),
+        '<span class="row"><button class="main" data-act="f" data-i="' + i + '">Follow up</button><button data-act="w" data-i="' + i + '">Send reminder</button>' + (can('receiptSave') ? '<button data-act="r" data-i="' + i + '">Record receipt</button>' : '') + '</span>'];
+    }), 'No records to display');
   }
   function sum(l) { return brief(l.reduce(function (a, r) { return a + r.balance; }, 0)); }
-  m.innerHTML = head('Follow-ups') + '<div class="kpis">' + tile(4, 'To do today', now.length, sum(now) + ' to collect') + tile(6, 'Promises broken', now.filter(function (r) { return r.broken; }).length, 'Call these first') + tile(2, 'Promised', later.filter(function (r) { return r.promise; }).length, 'Coming days') + tile(5, 'In dispute', d.rows.filter(function (r) { return r.status === 'Disputed'; }).length, 'Solve and close') + '</div>' +
+  m.innerHTML = head('Follow-ups') + '<div class="kpis">' + tile(4, 'Due Today', now.length, sum(now) + ' to collect') + tile(6, 'Missed Commitments', now.filter(function (r) { return r.broken; }).length, 'Contact these customers first') + tile(2, 'Promised', later.filter(function (r) { return r.promise; }).length, 'Upcoming') + tile(5, 'In Dispute', d.rows.filter(function (r) { return r.status === 'Disputed'; }).length, 'Resolve and close') + '</div>' +
     '<section class="card"><h2>Today (' + now.length + ')</h2>' + rows(now, 0) + '</section><section class="card"><h2>Later (' + later.length + ')</h2>' + rows(later, now.length) + '</section>';
   rowButtons(m, all);
 }
-function filterBar(options) { return '<div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="Search number or name" aria-label="Search" style="flex:1 1 220px;width:auto;margin:0"><select id="st" class="inline" aria-label="Status">' + options.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select><button id="csv">Download CSV</button></div><p class="small soft" id="sum"></p><div id="list"></div>'; }
+function filterBar(options) { return '<div class="row" style="margin-bottom:8px"><input id="q" type="search" placeholder="Search by number or name" aria-label="Search" style="flex:1 1 220px;width:auto;margin:0"><select id="st" class="inline" aria-label="Status">' + options.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select><button id="csv">Export CSV</button></div><p class="small soft" id="sum"></p><div id="list"></div>'; }
 /** Search and status filter used by the invoice and bill lists. */
 function filtered(d, match, words, paint) {
   if (go.arg) { $('#q').value = go.arg.q || ''; $('#st').value = go.arg.status || ''; }
   function rows() { var q = $('#q').value.toLowerCase(), s = $('#st').value; return d.rows.filter(function (r) { return match(r, s) && words(r).toLowerCase().indexOf(q) >= 0; }); }
-  function draw() { var l = rows(); $('#sum').textContent = l.length + ' found, balance ' + money(Math.round(l.reduce(function (a, r) { return a + r.balance; }, 0) * 100) / 100); $('#list').innerHTML = paint(l); }
+  function draw() { var l = rows(); $('#sum').textContent = l.length + ' records, total balance ' + money(Math.round(l.reduce(function (a, r) { return a + r.balance; }, 0) * 100) / 100); $('#list').innerHTML = paint(l); }
   $('#q').oninput = $('#st').onchange = draw; draw();
   return rows;
 }
 function drawInvoices(m, d) {
-  m.innerHTML = head('Invoices', can('invoiceSave') ? '<button class="main" id="new">New invoice</button>' : '') + '<section class="card">' + filterBar([['Open', 'All open'], ['Late', 'Late'], ['Disputed', 'In dispute'], ['Send', 'Not sent yet'], ['Paid', 'Paid'], ['Closed', 'Cancelled or written off'], ['', 'All']]) + '</section>';
+  m.innerHTML = head('Invoices', can('invoiceSave') ? '<button class="main" id="new">New Invoice</button>' : '') + '<section class="card">' + filterBar([['Open', 'All open'], ['Late', 'Overdue'], ['Disputed', 'In Dispute'], ['Send', 'Not yet sent'], ['Paid', 'Paid'], ['Closed', 'Cancelled or written off'], ['', 'All']]) + '</section>';
   if (!go.arg) go.arg = { status: 'Open' };
   function open(r) { return r.status === 'Open' || r.status === 'Disputed'; }
   var rows = filtered(d, function (r, s) { return !s || (s === 'Open' ? open(r) : s === 'Late' ? r.late > 0 : s === 'Send' ? open(r) && r.stage === 'Send Invoice' : s === 'Closed' ? r.status === 'Cancelled' || r.status === 'Written Off' : r.status === s); }, function (r) { return r.no + ' ' + r.customer; }, function (l) {
-    return table(['Invoice', 'Customer', 'Date', 'Due', '#Amount', '#Received', '#Balance', 'Step', 'Person'], l.map(function (r) { return [invLink(r.id, r.no), esc(r.customer), day(r.date), day(r.due) + ' ' + late(r.late), money(r.amount), money(r.received), '<strong>' + money(r.balance) + '</strong>', open(r) ? esc(r.stage) + (r.status === 'Disputed' ? ' ' + statusTag(r.status) : '') : statusTag(r.status), esc(r.owner)]; }), 'No invoice found');
+    return table(['Invoice', 'Customer', 'Date', 'Due', '#Amount', '#Received', '#Balance', 'Stage', 'Person'], l.map(function (r) { return [invLink(r.id, r.no), esc(r.customer), day(r.date), day(r.due) + ' ' + late(r.late), money(r.amount), money(r.received), '<strong>' + money(r.balance) + '</strong>', open(r) ? esc(r.stage) + (r.status === 'Disputed' ? ' ' + statusTag(r.status) : '') : statusTag(r.status), esc(r.owner)]; }), 'No invoices found');
   });
-  $('#csv').onclick = function () { csv('Invoices', ['Invoice', 'Customer', 'Date', 'Due', 'Amount', 'Received', 'Balance', 'Status', 'Step', 'Days late', 'Person'], rows().map(function (r) { return [r.no, r.customer, r.date, r.due, r.amount, r.received, r.balance, r.status, r.stage, r.late, r.owner]; })); };
+  $('#csv').onclick = function () { csv('Invoices', ['Invoice', 'Customer', 'Date', 'Due', 'Amount', 'Received', 'Balance', 'Status', 'Stage', 'Days Overdue', 'Person'], rows().map(function (r) { return [r.no, r.customer, r.date, r.due, r.amount, r.received, r.balance, r.status, r.stage, r.late, r.owner]; })); };
   if ($('#new')) $('#new').onclick = function () {
     call('customers').then(function (c) {
-      ask('New invoice', [{ k: 'customer', t: 'Customer', type: 'select', list: c.rows.filter(function (x) { return x.active; }).map(function (x) { return [x.id, x.name]; }) }, { k: 'no', t: 'Invoice number' }, { k: 'date', t: 'Invoice date', type: 'date', v: TODAY, max: TODAY }, { k: 'amount', t: 'Total amount with tax, ₹', type: 'number' }, { k: 'due', t: 'Due date (empty = from the credit days)', type: 'date', opt: 1 }],
-        function (v) { return { action: 'invoiceSave', data: v }; }, function (r) { saved(r.warning || 'Invoice saved'); });
+      ask('New Invoice', [{ k: 'customer', t: 'Customer', type: 'select', list: c.rows.filter(function (x) { return x.active; }).map(function (x) { return [x.id, x.name]; }) }, { k: 'no', t: 'Invoice number' }, { k: 'date', t: 'Invoice date', type: 'date', v: TODAY, max: TODAY }, { k: 'amount', t: 'Total amount including tax, ₹', type: 'number' }, { k: 'due', t: 'Due date (leave blank to apply the credit terms)', type: 'date', opt: 1 }],
+        function (v) { return { action: 'invoiceSave', data: v }; }, function (r) { saved(r.warning || 'Invoice created'); });
     }).catch(function (e) { toast(e.message); });
   };
 }
 function timeline(list) {
   return '<ol class="line">' + list.slice().reverse().map(function (s) {
-    return '<li class="' + (s.status === 'Open' ? 'now' : s.status === 'Done' ? 'good' : '') + '"><strong>' + esc(s.stage) + '</strong> ' + (s.status === 'Done' || s.status === 'Open' ? '' : statusTag(s.status)) + ' ' + late(s.late) + '<div class="small soft">Planned ' + day(s.planned) + (s.actual ? ' &middot; Actual ' + day(s.actual) + ' &middot; ' + esc(s.by) : ' &middot; working on it') + '</div>' + (s.note ? '<div class="small">' + esc(s.note) + '</div>' : '') + '</li>';
+    return '<li class="' + (s.status === 'Open' ? 'now' : s.status === 'Done' ? 'good' : '') + '"><strong>' + esc(s.stage) + '</strong> ' + (s.status === 'Done' || s.status === 'Open' ? '' : statusTag(s.status)) + ' ' + late(s.late) + '<div class="small soft">Planned ' + day(s.planned) + (s.actual ? ' &middot; Actual ' + day(s.actual) + ' &middot; ' + esc(s.by) : ' &middot; In progress') + '</div>' + (s.note ? '<div class="small">' + esc(s.note) + '</div>' : '') + '</li>';
   }).join('') + '</ol>';
 }
 function facts(list) { return '<dl>' + list.filter(function (x) { return x[1] !== '' && x[1] !== undefined && x[1] !== null; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>'; }
 function moneyTable(list, action) { // receipts or vendor payments
-  return table(['Date', '#Amount'].concat(action === 'receiptReverse' ? ['#TDS'] : [], ['Mode', 'Reference', 'By', '']), list.map(function (r) { return [day(r.date), money(r.amount)].concat(action === 'receiptReverse' ? [money(r.tds)] : [], [esc(r.mode), esc(r.ref), esc(r.by), r.status !== 'Active' ? statusTag(r.status) + '<br><span class="small">' + esc(r.note) + '</span>' : can(action) ? '<button class="danger" data-rev="' + esc(r.id) + '">Reverse</button>' : '']); }), 'No entry yet');
+  return table(['Date', '#Amount'].concat(action === 'receiptReverse' ? ['#TDS'] : [], ['Mode', 'Reference', 'By', '']), list.map(function (r) { return [day(r.date), money(r.amount)].concat(action === 'receiptReverse' ? [money(r.tds)] : [], [esc(r.mode), esc(r.ref), esc(r.by), r.status !== 'Active' ? statusTag(r.status) + '<br><span class="small">' + esc(r.note) + '</span>' : can(action) ? '<button class="danger" data-rev="' + esc(r.id) + '">Reverse</button>' : '']); }), 'No entries recorded yet');
 }
-function reverseClicks(m, action) { m.querySelectorAll('[data-rev]').forEach(function (b) { b.onclick = function () { ask('Reverse this entry? The amount goes back to the balance.', [REASON], function (v) { return { action: action, data: { id: b.dataset.rev, reason: v.reason } }; }, null, 'Reverse'); }; }); }
+function reverseClicks(m, action) { m.querySelectorAll('[data-rev]').forEach(function (b) { b.onclick = function () { ask('Reverse this entry? The amount will be added back to the outstanding balance.', [REASON], function (v) { return { action: action, data: { id: b.dataset.rev, reason: v.reason } }; }, null, 'Reverse'); }; }); }
 var REASON = { k: 'reason', t: 'Reason', type: 'area' }, NOTE = { k: 'note', t: 'Note (optional)', opt: 1 };
 function backButton(m) { $('#back').onclick = function () { go(go.back || PAGES.filter(allowed)[0].id); }; }
 
 function drawInvoice(m, r) {
   var open = r.status === 'Open' || r.status === 'Disputed', chase = open && r.stage !== 'Send Invoice' && can('followSave');
-  m.innerHTML = '<p><button class="link" id="back">Back</button></p>' + head('Invoice ' + esc(r.no)) + '<div class="kpis">' + tile(1, 'Amount', money(r.amount), 'Invoice total') + tile(2, 'Received', money(r.received), 'With TDS') + tile(r.late ? 6 : 4, 'Balance', money(r.balance), r.late ? r.late + ' days late' : open ? 'Due ' + day(r.due) : esc(r.status)) + '</div><div class="two"><div><section class="card"><h2>' + (open ? 'Now at: ' + esc(r.stage) + ' ' : '') + (r.status === 'Open' ? '' : statusTag(r.status)) + '</h2>' + (r.broken ? '<p><span class="tag bad">Promise of ' + day(r.promise) + ' is broken</span></p>' : r.promise ? '<p><span class="tag good">Promised ' + money(r.promiseAmount) + ' on ' + day(r.promise) + '</span></p>' : '') +
-    '<div class="row">' + r.moves.map(function (x, i) { return '<button data-mv="' + i + '"' + (x[0] === 'sent' || x[0] === 'confirmed' || x[0] === 'resolve' ? ' class="main"' : ' class="danger"') + '>' + x[1] + '</button>'; }).join('') + (chase ? '<button data-act="f" data-i="0">Follow up</button><button data-act="w" data-i="0">Remind</button>' : '') + (open && can('receiptSave') ? '<button data-act="r" data-i="0">Money received</button>' : '') + '</div></section>' +
-    '<section class="card"><h2>Follow-ups</h2>' + table(['When', 'By', 'How', 'Result', 'Note', 'Next'], r.follow.map(function (f) { return [day(f.time.slice(0, 10)) + ' ' + f.time.slice(11), esc(f.by), esc(f.channel), esc(f.result) + (f.amount ? '<br>' + money(f.amount) : ''), esc(f.note), day(f.next)]; }), 'No follow-up yet') + '</section><section class="card"><h2>Money received</h2>' + moneyTable(r.receipts, 'receiptReverse') + '</section></div>' +
-    '<div><section class="card"><h2>Details</h2>' + facts([['Customer', esc(r.customer)], ['Invoice date', day(r.date)], ['Due date', day(r.due)], ['Follow-up person', esc(r.owner)], ['Next follow-up', day(r.next)], ['Last note', esc(r.note)], ['Closed on', day(r.closed)]]) + '</section><section class="card"><h2>Steps</h2>' + timeline(r.timeline) + '</section>' + docCard(r.docs) + '</div></div>';
+  m.innerHTML = '<p><button class="link" id="back">Back</button></p>' + head('Invoice ' + esc(r.no)) + '<div class="kpis">' + tile(1, 'Amount', money(r.amount), 'Invoice total') + tile(2, 'Received', money(r.received), 'Including TDS') + tile(r.late ? 6 : 4, 'Balance', money(r.balance), r.late ? r.late + (r.late === 1 ? ' day' : ' days') + ' overdue' : open ? 'Due ' + day(r.due) : esc(r.status)) + '</div><div class="two"><div><section class="card"><h2>' + (open ? 'Current Stage: ' + esc(r.stage) + ' ' : '') + (r.status === 'Open' ? '' : statusTag(r.status)) + '</h2>' + (r.broken ? '<p><span class="tag bad">Promise of ' + day(r.promise) + ' was missed</span></p>' : r.promise ? '<p><span class="tag good">Promised ' + money(r.promiseAmount) + ' on ' + day(r.promise) + '</span></p>' : '') +
+    '<div class="row">' + r.moves.map(function (x, i) { return '<button data-mv="' + i + '"' + (x[0] === 'sent' || x[0] === 'confirmed' || x[0] === 'resolve' ? ' class="main"' : ' class="danger"') + '>' + x[1] + '</button>'; }).join('') + (chase ? '<button data-act="f" data-i="0">Follow up</button><button data-act="w" data-i="0">Send reminder</button>' : '') + (open && can('receiptSave') ? '<button data-act="r" data-i="0">Record receipt</button>' : '') + '</div></section>' +
+    '<section class="card"><h2>Follow-ups</h2>' + table(['When', 'By', 'Channel', 'Result', 'Note', 'Next'], r.follow.map(function (f) { return [day(f.time.slice(0, 10)) + ' ' + f.time.slice(11), esc(f.by), esc(f.channel), esc(f.result) + (f.amount ? '<br>' + money(f.amount) : ''), esc(f.note), day(f.next)]; }), 'No follow-ups recorded yet') + '</section><section class="card"><h2>Receipts</h2>' + moneyTable(r.receipts, 'receiptReverse') + '</section></div>' +
+    '<div><section class="card"><h2>Details</h2>' + facts([['Customer', esc(r.customer)], ['Invoice date', day(r.date)], ['Due date', day(r.due)], ['Account owner', esc(r.owner)], ['Next follow-up', day(r.next)], ['Latest note', esc(r.note)], ['Closed on', day(r.closed)]]) + '</section><section class="card"><h2>Workflow Stages</h2>' + timeline(r.timeline) + '</section>' + docCard(r.docs) + '</div></div>';
   backButton(m); rowButtons(m, [r]); reverseClicks(m, 'receiptReverse'); docClicks(m, r.id);
   m.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { var x = r.moves[b.dataset.mv]; ask(x[1], [x[0] === 'sent' || x[0] === 'confirmed' ? NOTE : REASON], function (v) { return { action: 'invoiceMove', data: Object.assign({ id: r.id, move: x[0] }, v) }; }, null, x[1]); }; });
 }
 function drawReceipts(m, d) {
-  m.innerHTML = head('Money Received', (can('receiptSave') ? '<button class="main" id="new">Enter money received</button>' : '') + '<button id="csv">Download CSV</button>') + '<section class="card">' + table(['Date', 'Invoice', 'Customer', '#Amount', '#TDS', 'Mode', 'Reference', 'By', 'Status'], d.rows.map(function (r) { return [day(r.date), can('invoice') ? invLink(r.invoice, r.no) : esc(r.no), esc(r.customer), money(r.amount), r.tds ? money(r.tds) : '', esc(r.mode), esc(r.ref), esc(r.by), r.status === 'Active' ? '<span class="tag good">Active</span>' : statusTag(r.status)]; }), 'No entry yet') + '</section>';
-  $('#csv').onclick = function () { csv('Money received', ['Date', 'Invoice', 'Customer', 'Amount', 'TDS', 'Mode', 'Reference', 'By', 'Status'], d.rows.map(function (r) { return [r.date, r.no, r.customer, r.amount, r.tds, r.mode, r.ref, r.by, r.status]; })); };
+  m.innerHTML = head('Receipts', (can('receiptSave') ? '<button class="main" id="new">Record Receipt</button>' : '') + '<button id="csv">Export CSV</button>') + '<section class="card">' + table(['Date', 'Invoice', 'Customer', '#Amount', '#TDS', 'Mode', 'Reference', 'By', 'Status'], d.rows.map(function (r) { return [day(r.date), can('invoice') ? invLink(r.invoice, r.no) : esc(r.no), esc(r.customer), money(r.amount), r.tds ? money(r.tds) : '', esc(r.mode), esc(r.ref), esc(r.by), r.status === 'Active' ? '<span class="tag good">Active</span>' : statusTag(r.status)]; }), 'No entries recorded yet') + '</section>';
+  $('#csv').onclick = function () { csv('Receipts', ['Date', 'Invoice', 'Customer', 'Amount', 'TDS', 'Mode', 'Reference', 'By', 'Status'], d.rows.map(function (r) { return [r.date, r.no, r.customer, r.amount, r.tds, r.mode, r.ref, r.by, r.status]; })); };
   if ($('#new')) $('#new').onclick = function () {
-    call('openInvoices').then(function (x) { ask('Which invoice?', [{ k: 'i', t: 'Open invoice', type: 'select', list: x.rows.map(function (r, i) { return [String(i), r.no + ', ' + r.customer + ', ' + money(r.balance)]; }) }], function (v) { return { local: x.rows[v.i] }; }, askReceive, 'Next'); }).catch(function (e) { toast(e.message); });
+    call('openInvoices').then(function (x) { ask('Select an Invoice', [{ k: 'i', t: 'Open invoice', type: 'select', list: x.rows.map(function (r, i) { return [String(i), r.no + ', ' + r.customer + ', ' + money(r.balance)]; }) }], function (v) { return { local: x.rows[v.i] }; }, askReceive, 'Next'); }).catch(function (e) { toast(e.message); });
   };
 }
 function personFields(o) { return [{ k: 'contact', t: 'Contact person (optional)', opt: 1, v: o.contact || '' }, { k: 'phone', t: 'Phone (optional)', type: 'tel', opt: 1, v: o.phone || '' }, { k: 'email', t: 'Email (optional)', type: 'email', opt: 1, v: o.email || '' }]; }
 function activeField(o) { return o.id ? [{ k: 'active', t: 'Active', type: 'select', v: o.active ? 'yes' : 'no', list: [['yes', 'Yes'], ['no', 'No']] }] : []; }
 function drawCustomers(m, d) {
-  m.innerHTML = head('Customers', '<button class="main" id="new">Add customer</button>') + '<section class="card">' + table(['Customer', 'Contact', '#Credit days', '#Credit limit', '#Balance', '#Late', 'Person', ''], d.rows.map(function (c, i) { return ['<strong>' + esc(c.name) + '</strong>' + (c.active ? '' : ' <span class="tag">Stopped</span>'), esc([c.contact, c.phone].filter(Boolean).join(', ')), c.days, c.limit ? money(c.limit) + (c.balance > c.limit ? ' <span class="tag bad">Over</span>' : '') : '', money(c.balance), c.late ? '<span class="tag bad">' + money(c.late) + '</span>' : '', esc(c.owner), '<button data-e="' + i + '">Edit</button>']; }), 'No customer yet') + '</section>';
+  m.innerHTML = head('Customers', '<button class="main" id="new">Add Customer</button>') + '<section class="card">' + table(['Customer', 'Contact', 'Payment Rating', '#Credit Days', '#Credit Limit', '#Balance', '#Overdue', 'Person', ''], d.rows.map(function (c, i) { return [(can('statement') ? '<button class="link" style="white-space:normal" data-customer="' + esc(c.id) + '">' + esc(c.name) + '</button>' : '<strong>' + esc(c.name) + '</strong>') + (c.active ? '' : ' <span class="tag">Inactive</span>'), esc([c.contact, c.phone].filter(Boolean).join(', ')), grade(c.rating), c.days, c.limit ? money(c.limit) + (c.balance > c.limit ? ' <span class="tag bad">Over limit</span>' : '') : '', money(c.balance), c.late ? '<span class="tag bad">' + money(c.late) + '</span>' : '', esc(c.owner), '<button data-e="' + i + '">Edit</button>']; }), 'No customers added yet') + '</section>';
   function form(c) {
-    ask(c.id ? 'Edit customer' : 'Add customer', [{ k: 'name', t: 'Customer name', v: c.name || '' }].concat(personFields(c), [{ k: 'days', t: 'Credit days', type: 'number', v: c.days === undefined ? 30 : c.days }, { k: 'limit', t: 'Credit limit, ₹ (optional)', type: 'number', opt: 1, v: c.limit || '' }, { k: 'owner', t: 'Person who follows up', type: 'select', list: d.people.map(function (p) { return [p.id, p.name]; }), v: c.owner || ME.id }], activeField(c)),
+    ask(c.id ? 'Edit Customer' : 'Add Customer', [{ k: 'name', t: 'Customer name', v: c.name || '' }].concat(personFields(c), [{ k: 'days', t: 'Credit days', type: 'number', v: c.days === undefined ? 30 : c.days }, { k: 'limit', t: 'Credit limit, ₹ (optional)', type: 'number', opt: 1, v: c.limit || '' }, { k: 'owner', t: 'Account owner', type: 'select', list: d.people.map(function (p) { return [p.id, p.name]; }), v: c.owner || ME.id }], activeField(c)),
       function (v) { v.id = c.id || ''; v.active = v.active === 'yes'; return { action: 'customerSave', data: v }; });
   }
   $('#new').onclick = function () { form({}); };
   m.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { form(d.rows[b.dataset.e]); }; });
 }
+function grade(r) { return '<span class="grade ' + r.grade + '">' + r.grade + '</span>' + (r.days === null ? '' : ' <span class="small soft">' + (r.days ? 'avg ' + r.days + (r.days === 1 ? ' day' : ' days') + ' late' : 'on time') + '</span>'); }
+function drawStatement(m, d) {
+  m.innerHTML = '<p class="noprint"><button class="link" id="back">Back</button></p>' + head('Statement of Account', '<button id="csv">Export CSV</button><button class="main" data-print>Print / Save as PDF</button>') +
+    '<section class="card"><div class="two even"><div><h2>' + esc(d.name) + '</h2>' + facts([['Contact', esc(d.contact)], ['Phone', esc(d.phone)], ['Email', esc(d.email)], ['Credit terms', d.days + ' days'], ['Credit limit', d.limit ? money(d.limit) : ''], ['Payment rating', grade(d.rating)]]) + '</div><div>' + facts([['Issued by', esc(d.company)], ['Statement date', day(d.date)]]) + '</div></div></section>' +
+    '<div class="kpis">' + tile(1, 'Total Invoiced', money(d.invoiced), 'Excluding cancelled invoices') + tile(2, 'Total Credited', money(d.credited), 'Receipts, TDS and write-offs') + tile(4, 'Outstanding Balance', money(d.balance), 'As of ' + day(d.date)) + tile(d.late ? 6 : 7, 'Overdue', money(d.late), 'Past the due date') + '</div>' +
+    '<section class="card"><h2>Ageing Summary</h2><ul class="ages">' + d.age.map(function (a, i) { return '<li><i class="key a' + i + '"></i>' + a + '<b>' + money(d.ages[i]) + '</b></li>'; }).join('') + '</ul></section>' +
+    '<section class="card long"><h2>Transactions</h2>' + table(['Date', 'Type', 'Reference', '#Debit', '#Credit', '#Balance'], d.rows.map(function (r) { return [day(r.date), r.type, r.type === 'Invoice' && (can('invoice')) ? invLink(r.invoice, r.ref) : esc(r.ref), r.debit ? money(r.debit) : '', r.credit ? money(r.credit) : '', '<strong>' + money(r.balance) + '</strong>']; }), 'No transactions recorded yet') + '</section>' +
+    '<p class="small soft">Payment rating is based on the average number of days late. A: up to 3 days, B: up to 15, C: up to 30, D: more than 30.</p>';
+  $('#back').onclick = function () { go('customers'); };
+  $('#csv').onclick = function () { csv('Statement ' + d.name.replace(/[^\w -]/g, ''), ['Date', 'Type', 'Reference', 'Debit', 'Credit', 'Balance'], d.rows.map(function (r) { return [r.date, r.type, r.ref, r.debit, r.credit, r.balance]; })); };
+}
 function drawAgeing(m, d) {
   function box(title, list, file) {
     if (!list) return '';
-    return '<section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">' + title + '</h2><button data-csv="' + file + '">Download CSV</button></div>' + table(['Name'].concat(d.age.map(function (a) { return '#' + a; }), ['#Total', '#Oldest']), list.map(function (r) { return ['<strong>' + esc(r.name) + '</strong>'].concat(r.age.map(function (v, i) { return v ? (i > 2 ? '<span class="tag bad">' + money(v) + '</span>' : money(v)) : '-'; }), ['<strong>' + money(r.total) + '</strong>', r.oldest ? r.oldest + ' days' : '-']); }), 'No balance') + '</section>';
+    return '<section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">' + title + '</h2><button data-csv="' + file + '">Export CSV</button></div>' + table(['Name'].concat(d.age.map(function (a) { return '#' + a; }), ['#Total', '#Oldest (Days)']), list.map(function (r) { return ['<strong>' + esc(r.name) + '</strong>'].concat(r.age.map(function (v, i) { return v ? (i > 2 ? '<span class="tag bad">' + money(v) + '</span>' : money(v)) : '-'; }), ['<strong>' + money(r.total) + '</strong>', r.oldest ? r.oldest + ' days' : '-']); }), 'No outstanding balance') + '</section>';
   }
-  m.innerHTML = head('Ageing Report') + box('Customers: money to collect', d.customers, 'customers') + box('Vendors: money to pay', d.vendors, 'vendors');
-  m.querySelectorAll('[data-csv]').forEach(function (b) { b.onclick = function () { var k = b.dataset.csv; csv('Ageing ' + k, ['Name'].concat(d.age, ['Total', 'Oldest days']), d[k].map(function (r) { return [r.name].concat(r.age, [r.total, r.oldest]); })); }; });
+  m.innerHTML = head('Ageing Report') + box('Customers: Outstanding Receivables', d.customers, 'customers') + box('Vendors: Outstanding Payables', d.vendors, 'vendors');
+  m.querySelectorAll('[data-csv]').forEach(function (b) { b.onclick = function () { var k = b.dataset.csv; csv('Ageing ' + k, ['Name'].concat(d.age, ['Total', 'Oldest (Days)']), d[k].map(function (r) { return [r.name].concat(r.age, [r.total, r.oldest]); })); }; });
 }
 
 /* ---------- vendor payment ---------- */
 var BILL_PAGE = { bills: 'Vendor Bills', verify: 'Bill Verification', approve: 'Bill Approval', payments: 'Payment Release' };
 function drawBills(m, d) {
   var all = d.page === 'bills', plan = d.page === 'payments';
-  m.innerHTML = head(BILL_PAGE[d.page], can('billSave') && all ? '<button class="main" id="new">New bill</button>' : '') + '<section class="card">' + filterBar(all ? [['Open', 'All open'], ['Late', 'Late'], ['On Hold', 'On hold'], ['Paid', 'Paid'], ['Rejected', 'Rejected'], ['', 'All']] : [['', 'All waiting'], ['Step', 'Step is late'], ['On Hold', 'On hold']]) + '</section>';
+  m.innerHTML = head(BILL_PAGE[d.page], can('billSave') && all ? '<button class="main" id="new">New Bill</button>' : '') + '<section class="card">' + filterBar(all ? [['Open', 'All open'], ['Late', 'Overdue'], ['On Hold', 'On hold'], ['Paid', 'Paid'], ['Rejected', 'Rejected'], ['', 'All']] : [['', 'All pending'], ['Step', 'Overdue stages'], ['On Hold', 'On hold']]) + '</section>';
   if (all && !go.arg) go.arg = { status: 'Open' };
   function open(r) { return r.status === 'Open' || r.status === 'On Hold'; }
   var rows = filtered(d, function (r, s) { return !s || (s === 'Open' ? open(r) : s === 'Late' ? r.late > 0 && r.balance > 0 : s === 'Step' ? r.stepLate > 0 : r.status === s); }, function (r) { return r.no + ' ' + r.vendor + ' ' + r.details; }, function (l) {
-    return table(['Bill', 'Vendor', 'For', 'Due', '#Amount', '#Balance', 'Step', plan ? 'Payment date' : 'Step due', ''], l.map(function (r) { return [billLink(r.id, r.no), esc(r.vendor), esc(r.details), day(r.due) + (r.balance > 0 ? ' ' + late(r.late) : ''), money(r.amount), '<strong>' + money(r.balance) + '</strong>', open(r) ? esc(r.stage) + (r.status === 'On Hold' ? ' ' + statusTag(r.status) : '') : statusTag(r.status), open(r) ? (plan && r.stage !== 'Vendor Confirmation' ? day(r.pay) || 'Not set' : (plan ? 'Confirm by ' : '') + day(r.planned)) + ' ' + late(r.stepLate) : day(r.closed), all ? '' : '<button class="main" data-bill="' + esc(r.id) + '">Open</button>']; }), 'No bill found');
+    return table(['Bill', 'Vendor', 'For', 'Due', '#Amount', '#Balance', 'Stage', plan ? 'Payment date' : 'Stage due', ''], l.map(function (r) { return [billLink(r.id, r.no), esc(r.vendor), esc(r.details), day(r.due) + (r.balance > 0 ? ' ' + late(r.late) : ''), money(r.amount), '<strong>' + money(r.balance) + '</strong>', open(r) ? esc(r.stage) + (r.status === 'On Hold' ? ' ' + statusTag(r.status) : '') : statusTag(r.status), open(r) ? (plan && r.stage !== 'Vendor Confirmation' ? day(r.pay) || 'Not set' : (plan ? 'Confirm by ' : '') + day(r.planned)) + ' ' + late(r.stepLate) : day(r.closed), all ? '' : '<button class="main" data-bill="' + esc(r.id) + '">Open</button>']; }), 'No bills found');
   });
-  $('#csv').onclick = function () { csv(BILL_PAGE[d.page], ['Bill', 'Vendor', 'For', 'PO', 'Bill date', 'Due', 'Amount', 'TDS', 'Paid', 'Balance', 'Status', 'Step', 'Payment date', 'Days late'], rows().map(function (r) { return [r.no, r.vendor, r.details, r.po, r.date, r.due, r.amount, r.tds, r.paid, r.balance, r.status, r.stage, r.pay, r.late]; })); };
+  $('#csv').onclick = function () { csv(BILL_PAGE[d.page], ['Bill', 'Vendor', 'For', 'PO', 'Bill date', 'Due', 'Amount', 'TDS', 'Paid', 'Balance', 'Status', 'Stage', 'Payment date', 'Days Overdue'], rows().map(function (r) { return [r.no, r.vendor, r.details, r.po, r.date, r.due, r.amount, r.tds, r.paid, r.balance, r.status, r.stage, r.pay, r.late]; })); };
   if ($('#new')) $('#new').onclick = function () {
     call('vendors').then(function (v) {
-      ask('New vendor bill', [{ k: 'vendor', t: 'Vendor', type: 'select', list: v.rows.filter(function (x) { return x.active; }).map(function (x) { return [x.id, x.name]; }) }, { k: 'no', t: 'Bill number' }, { k: 'date', t: 'Bill date', type: 'date', v: TODAY, max: TODAY }, { k: 'amount', t: 'Total amount with tax, ₹', type: 'number' }, { k: 'details', t: 'Bill is for' }, { k: 'po', t: 'PO number (optional)', opt: 1 }, { k: 'due', t: 'Due date (empty = from the payment days)', type: 'date', opt: 1 }],
-        function (x) { return { action: 'billSave', data: x }; }, function (r) { toast('Bill saved'); alerts(); r.id ? go('bill', r.id) : go('bills'); });
+      ask('New Vendor Bill', [{ k: 'vendor', t: 'Vendor', type: 'select', list: v.rows.filter(function (x) { return x.active; }).map(function (x) { return [x.id, x.name]; }) }, { k: 'no', t: 'Bill number' }, { k: 'date', t: 'Bill date', type: 'date', v: TODAY, max: TODAY }, { k: 'amount', t: 'Total amount including tax, ₹', type: 'number' }, { k: 'details', t: 'Description' }, { k: 'po', t: 'PO number (optional)', opt: 1 }, { k: 'due', t: 'Due date (leave blank to apply the payment terms)', type: 'date', opt: 1 }],
+        function (x) { return { action: 'billSave', data: x }; }, function (r) { toast('Bill created'); alerts(); r.id ? go('bill', r.id) : go('bills'); });
     }).catch(function (e) { toast(e.message); });
   };
 }
 function drawBill(m, r) {
   var open = r.status === 'Open' || r.status === 'On Hold', bad = { send_back: 1, hold: 1, reject: 1 };
-  m.innerHTML = '<p><button class="link" id="back">Back</button></p>' + head('Bill ' + esc(r.no)) + '<div class="kpis">' + tile(1, 'Bill amount', money(r.amount), r.tds ? 'TDS ' + money(r.tds) : 'No TDS') + tile(2, 'Paid', money(r.paid), 'To the vendor') + tile(r.late && r.balance > 0 ? 6 : 4, 'Balance', money(r.balance), r.late && r.balance > 0 ? r.late + ' days late' : 'Due ' + day(r.due)) + '</div>' +
-    '<div class="two"><div><section class="card"><h2>' + (open ? 'Now at: ' + esc(r.stage) + ' ' : '') + (r.status === 'Open' ? '' : statusTag(r.status)) + '</h2>' + (open ? '<p>' + (r.pay ? 'Payment date ' + day(r.pay) : 'Step due ' + day(r.planned)) + ' ' + late(r.stepLate) + '</p>' : '') + (open && !r.bankChecked ? '<p><span class="tag warn">Vendor bank account is not checked yet</span></p>' : '') + '<div class="row">' + (r.canPay ? '<button class="main" id="pay">Enter payment</button>' : '') + r.moves.map(function (x, i) { return '<button data-mv="' + i + '" class="' + (bad[x[0]] ? 'danger' : r.canPay ? '' : 'main') + '">' + x[1] + '</button>'; }).join('') + '</div></section>' +
-    '<section class="card"><h2>Payments</h2>' + moneyTable(r.payments, 'paymentReverse') + '</section><section class="card"><h2>Steps</h2>' + timeline(r.timeline) + '</section></div><div><section class="card"><h2>Details</h2>' + facts([['Vendor', esc(r.vendor)], ['Bank account', r.bank ? 'ends in ' + esc(r.bank) : ''], ['Bill is for', esc(r.details)], ['PO', esc(r.po)], ['Bill date', day(r.date)], ['Due date', day(r.due)], ['Entered by', esc(r.by)], ['Verified by', esc(r.verifiedBy)], ['Approved by', esc(r.approvedBy)], ['Final approval by', esc(r.finalBy)], ['Last note', esc(r.note)], ['Closed on', day(r.closed)]]) + '</section>' + docCard(r.docs) + '</div></div>';
+  m.innerHTML = '<p><button class="link" id="back">Back</button></p>' + head('Bill ' + esc(r.no)) + '<div class="kpis">' + tile(1, 'Bill amount', money(r.amount), r.tds ? 'TDS ' + money(r.tds) : 'No TDS') + tile(2, 'Paid', money(r.paid), 'To the vendor') + tile(r.late && r.balance > 0 ? 6 : 4, 'Balance', money(r.balance), r.late && r.balance > 0 ? r.late + (r.late === 1 ? ' day' : ' days') + ' overdue' : 'Due ' + day(r.due)) + '</div>' +
+    '<div class="two"><div><section class="card"><h2>' + (open ? 'Current Stage: ' + esc(r.stage) + ' ' : '') + (r.status === 'Open' ? '' : statusTag(r.status)) + '</h2>' + (open ? '<p>' + (r.pay ? 'Payment date ' + day(r.pay) : 'Stage due ' + day(r.planned)) + ' ' + late(r.stepLate) + '</p>' : '') + (open && !r.bankChecked ? '<p><span class="tag warn">The vendor bank account has not been verified</span></p>' : '') + '<div class="row">' + (r.canPay ? '<button class="main" id="pay">Record Payment</button>' : '') + r.moves.map(function (x, i) { return '<button data-mv="' + i + '" class="' + (bad[x[0]] ? 'danger' : r.canPay ? '' : 'main') + '">' + x[1] + '</button>'; }).join('') + '</div></section>' +
+    '<section class="card"><h2>Payments</h2>' + moneyTable(r.payments, 'paymentReverse') + '</section><section class="card"><h2>Workflow Stages</h2>' + timeline(r.timeline) + '</section></div><div><section class="card"><h2>Details</h2>' + facts([['Vendor', esc(r.vendor)], ['Bank account', r.bank ? 'ends in ' + esc(r.bank) : ''], ['Description', esc(r.details)], ['PO', esc(r.po)], ['Bill date', day(r.date)], ['Due date', day(r.due)], ['Entered by', esc(r.by)], ['Verified by', esc(r.verifiedBy)], ['Approved by', esc(r.approvedBy)], ['Final approval by', esc(r.finalBy)], ['Latest note', esc(r.note)], ['Closed on', day(r.closed)]]) + '</section>' + docCard(r.docs) + '</div></div>';
   backButton(m); reverseClicks(m, 'paymentReverse'); docClicks(m, r.id);
-  if ($('#pay')) $('#pay').onclick = function () { ask('Payment already made in the bank', [{ k: 'amount', t: 'Amount paid, ₹ (balance ' + money(r.balance) + ')', type: 'number', v: r.balance }, { k: 'date', t: 'Paid on', type: 'date', v: TODAY, max: TODAY }, { k: 'mode', t: 'Mode', type: 'select', list: ME.lists.modes, v: 'Bank transfer' }, { k: 'ref', t: 'UTR or cheque number', opt: 1 }, NOTE], function (v) { return { action: 'paymentSave', data: Object.assign({ id: r.id }, v) }; }, function (x) { after(x.balance > 0 ? 'Saved. Balance ' + money(x.balance) : 'Saved. Now confirm with the vendor'); }); };
-  function after(t) { saved(t || 'Saved'); }
+  if ($('#pay')) $('#pay').onclick = function () { ask('Record a Completed Bank Payment', [{ k: 'amount', t: 'Amount paid, ₹ (balance ' + money(r.balance) + ')', type: 'number', v: r.balance }, { k: 'date', t: 'Paid on', type: 'date', v: TODAY, max: TODAY }, { k: 'mode', t: 'Mode', type: 'select', list: ME.lists.modes, v: 'Bank transfer' }, { k: 'ref', t: 'UTR or cheque number', opt: 1 }, NOTE], function (v) { return { action: 'paymentSave', data: Object.assign({ id: r.id }, v) }; }, function (x) { after(x.balance > 0 ? 'Payment recorded. Remaining balance ' + money(x.balance) : 'Payment recorded. Please confirm receipt with the vendor'); }); };
+  function after(t) { saved(t || 'Changes saved'); }
   m.querySelectorAll('[data-mv]').forEach(function (b) {
     b.onclick = function () {
       var x = r.moves[b.dataset.mv], k = x[0], f = [NOTE];
-      if (k === 'verified') f = [{ k: 'checks', t: 'Check each point', type: 'many', list: ME.lists.checks.map(function (c) { return [c, c]; }) }, { k: 'tds', t: 'TDS to cut, ₹ (optional)', type: 'number', opt: 1 }, NOTE];
+      if (k === 'verified') f = [{ k: 'checks', t: 'Verification Checklist', type: 'many', list: ME.lists.checks.map(function (c) { return [c, c]; }) }, { k: 'tds', t: 'TDS to deduct, ₹ (optional)', type: 'number', opt: 1 }, NOTE];
       else if (k === 'plan') f = [{ k: 'pay', t: 'Payment date', type: 'date', min: TODAY, v: r.pay && r.pay >= TODAY ? r.pay : r.due >= TODAY ? r.due : TODAY }].concat(r.stage === 'Payment Release' ? [REASON] : [NOTE]);
       else if (bad[k]) f = [REASON];
       ask(x[1], f, function (v) { return { action: 'billMove', data: Object.assign({ id: r.id, move: k }, v) }; }, null, x[1]);
@@ -442,31 +482,31 @@ function drawBill(m, r) {
   });
 }
 function drawVendors(m, d) {
-  m.innerHTML = head('Vendors', can('vendorSave') ? '<button class="main" id="new">Add vendor</button>' : '') + '<section class="card"><p class="small soft">Keep only the last 4 digits of the bank account here. A new or changed account must be checked by a second person before a bank transfer.</p>' + table(['Vendor', 'Contact', '#Payment days', 'Bank account', '#Balance', ''], d.rows.map(function (v, i) { return ['<strong>' + esc(v.name) + '</strong>' + (v.active ? '' : ' <span class="tag">Stopped</span>'), esc([v.contact, v.phone].filter(Boolean).join(', ')), v.days, v.last4 ? 'ends in ' + esc(v.last4) + ' ' + (v.checked ? '<span class="tag good">Checked</span>' : '<span class="tag warn">Not checked</span>') : '<span class="soft">Not filled</span>', money(v.balance), can('vendorSave') ? '<span class="row"><button data-e="' + i + '">Edit</button>' + (v.last4 && !v.checked && !v.mine ? '<button class="main" data-b="' + i + '">Bank is correct</button>' : '') + '</span>' : '']; }), 'No vendor yet') + '</section>';
+  m.innerHTML = head('Vendors', can('vendorSave') ? '<button class="main" id="new">Add Vendor</button>' : '') + '<section class="card"><p class="small soft">Only the last 4 digits of a bank account are stored. A second person must verify any new or updated account before a bank transfer can be recorded.</p>' + table(['Vendor', 'Contact', '#Payment Terms (Days)', 'Bank account', '#Balance', ''], d.rows.map(function (v, i) { return ['<strong>' + esc(v.name) + '</strong>' + (v.active ? '' : ' <span class="tag">Inactive</span>'), esc([v.contact, v.phone].filter(Boolean).join(', ')), v.days, v.last4 ? 'ends in ' + esc(v.last4) + ' ' + (v.checked ? '<span class="tag good">Verified</span>' : '<span class="tag warn">Not verified</span>') : '<span class="soft">Not provided</span>', money(v.balance), can('vendorSave') ? '<span class="row"><button data-e="' + i + '">Edit</button>' + (v.last4 && !v.checked && !v.mine ? '<button class="main" data-b="' + i + '">Verify account</button>' : '') + '</span>' : '']; }), 'No vendors added yet') + '</section>';
   function form(v) {
-    ask(v.id ? 'Edit vendor' : 'Add vendor', [{ k: 'name', t: 'Vendor name', v: v.name || '' }].concat(personFields(v), [{ k: 'days', t: 'Payment days', type: 'number', v: v.days === undefined ? 30 : v.days }, { k: 'last4', t: 'Bank account, last 4 digits only (optional)', opt: 1, v: v.last4 || '' }], activeField(v)),
+    ask(v.id ? 'Edit Vendor' : 'Add Vendor', [{ k: 'name', t: 'Vendor name', v: v.name || '' }].concat(personFields(v), [{ k: 'days', t: 'Payment days', type: 'number', v: v.days === undefined ? 30 : v.days }, { k: 'last4', t: 'Bank account, last 4 digits only (optional)', opt: 1, v: v.last4 || '' }], activeField(v)),
       function (x) { x.id = v.id || ''; x.active = x.active === 'yes'; return { action: 'vendorSave', data: x }; });
   }
   if ($('#new')) $('#new').onclick = function () { form({}); };
   m.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { form(d.rows[b.dataset.e]); }; });
-  m.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { var v = d.rows[b.dataset.b]; ask('Did you confirm with ' + v.name + ', by phone, that the account ending in ' + v.last4 + ' is theirs?', [], function () { return { action: 'vendorBank', data: { id: v.id } }; }, null, 'Yes, it is correct'); }; });
+  m.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { var v = d.rows[b.dataset.b]; ask('Have you confirmed with ' + v.name + ', by phone, that the account ending in ' + v.last4 + ' belongs to them?', [], function () { return { action: 'vendorBank', data: { id: v.id } }; }, null, 'Yes, verified'); }; });
 }
 
 /* ---------- reports ---------- */
 function drawCash(m, d) {
   var top = Math.max.apply(null, d.rows.map(function (r) { return Math.max(r.money_in, r.money_out); }).concat(1));
-  function list(title, l, who) { return '<section class="card"><h2>' + title + '</h2>' + table(['Date', who, 'Number', '#Amount', ''], l.map(function (x) { return [day(x.on) + (x.on < TODAY ? ' <span class="tag bad">Late</span>' : ''), esc(x.who), esc(x.no), money(x.amount), x.status === 'Disputed' || x.status === 'On Hold' ? statusTag(x.status) : x.sure ? '<span class="tag good">' + (who === 'Customer' ? 'Promised' : 'Planned') + '</span>' : '<span class="tag">By due date</span>']; }), 'Nothing in the next 2 weeks') + '</section>'; }
-  m.innerHTML = head('Cash Plan') + '<section class="card"><p class="small soft">Uses the promised or planned date. If there is none, the due date. Late money has no sure date, so do not count on it.</p>' + legend([['g', 'Expected to come in'], ['o', 'Expected to go out']]) + '<div class="cols">' + d.rows.map(function (r) { return '<div><span class="pair"><i class="g" style="height:' + Math.max(1, r.money_in / top * 100) + '%" title="In: ' + money(r.money_in) + '"></i><i class="o" style="height:' + Math.max(1, r.money_out / top * 100) + '%" title="Out: ' + money(r.money_out) + '"></i></span><span class="small">' + r.name + '</span></div>'; }).join('') + '</div>' +
-    table(['Period', '#Coming in', '#Going out', '#Difference'], d.rows.map(function (r) { var x = Math.round((r.money_in - r.money_out) * 100) / 100; return ['<strong>' + r.name + '</strong>', money(r.money_in), money(r.money_out), '<span class="tag ' + (x < 0 ? 'bad' : 'good') + '">' + (x < 0 ? '-' : '') + money(Math.abs(x)) + '</span>']; }), '') + '</section><div class="two even">' + list('Coming in, up to 2 weeks', d.ins, 'Customer') + list('Going out, up to 2 weeks', d.outs, 'Vendor') + '</div>';
+  function list(title, l, who) { return '<section class="card"><h2>' + title + '</h2>' + table(['Date', who, 'Number', '#Amount', ''], l.map(function (x) { return [day(x.on) + (x.on < TODAY ? ' <span class="tag bad">Overdue</span>' : ''), esc(x.who), esc(x.no), money(x.amount), x.status === 'Disputed' || x.status === 'On Hold' ? statusTag(x.status) : x.sure ? '<span class="tag good">' + (who === 'Customer' ? 'Promised' : 'Planned') + '</span>' : '<span class="tag">By due date</span>']; }), 'No scheduled payments in the next 2 weeks') + '</section>'; }
+  m.innerHTML = head('Cash Plan') + '<section class="card"><p class="small soft">This forecast uses the promised or planned date, or the due date where neither is set. Overdue amounts have no confirmed date and should not be relied upon.</p>' + legend([['g', 'Expected Inflow'], ['o', 'Expected Outflow']]) + '<div class="cols">' + d.rows.map(function (r) { return '<div><span class="pair"><i class="g" style="height:' + Math.max(1, r.money_in / top * 100) + '%" title="In: ' + money(r.money_in) + '"></i><i class="o" style="height:' + Math.max(1, r.money_out / top * 100) + '%" title="Out: ' + money(r.money_out) + '"></i></span><span class="small">' + r.name + '</span></div>'; }).join('') + '</div>' +
+    table(['Period', '#Inflow', '#Outflow', '#Net Position'], d.rows.map(function (r) { var x = Math.round((r.money_in - r.money_out) * 100) / 100; return ['<strong>' + r.name + '</strong>', money(r.money_in), money(r.money_out), '<span class="tag ' + (x < 0 ? 'bad' : 'good') + '">' + (x < 0 ? '-' : '') + money(Math.abs(x)) + '</span>']; }), '') + '</section><div class="two even">' + list('Expected Receipts: Next 2 Weeks', d.ins, 'Customer') + list('Expected Payments: Next 2 Weeks', d.outs, 'Vendor') + '</div>';
 }
 function drawTeam(m, d) {
   var a = go.arg;
-  m.innerHTML = head('Team Report', '<form class="row" id="per"><input type="date" name="from" aria-label="From" class="inline" value="' + esc(a.from) + '"><input type="date" name="to" aria-label="To" class="inline" value="' + esc(a.to) + '"><button class="main">Show</button></form>') + '<section class="card">' + table(['Person', 'Role', '#Follow-ups', '#Promises taken', '#Collected', '#Late with them now', '#Steps finished', '#Steps on time'], d.rows.map(function (r) { return ['<strong>' + esc(r.name) + '</strong>', esc(r.role), r.follow, r.promises, money(r.collected), r.late ? '<span class="tag bad">' + money(r.late) + '</span>' : '', r.steps, r.ontime === null ? '-' : '<span class="tag ' + (r.ontime >= 80 ? 'good' : r.ontime >= 60 ? 'warn' : 'bad') + '">' + r.ontime + '%</span>']; }), 'No work in this period') + '</section>';
+  m.innerHTML = head('Team Report', '<form class="row" id="per"><input type="date" name="from" aria-label="From" class="inline" value="' + esc(a.from) + '"><input type="date" name="to" aria-label="To" class="inline" value="' + esc(a.to) + '"><button class="main">Apply</button></form>') + '<section class="card">' + table(['Person', 'Role', '#Follow-ups', '#Commitments Secured', '#Collected', '#Currently Overdue', '#Stages Completed', '#On-Time Rate'], d.rows.map(function (r) { return ['<strong>' + esc(r.name) + '</strong>', esc(r.role), r.follow, r.promises, money(r.collected), r.late ? '<span class="tag bad">' + money(r.late) + '</span>' : '', r.steps, r.ontime === null ? '-' : '<span class="tag ' + (r.ontime >= 80 ? 'good' : r.ontime >= 60 ? 'warn' : 'bad') + '">' + r.ontime + '%</span>']; }), 'No activity recorded for this period') + '</section>';
   $('#per').onsubmit = function (ev) { ev.preventDefault(); go(PAGE, { from: this.from.value, to: this.to.value }); };
 }
 
 /* ---------- documents ---------- */
-function docTable(rows, names) { return table((names ? ['For'] : []).concat(['Type', 'Title', '#Version', 'Added', '']), rows.map(function (r) { return (names ? [(r.kind === 'invoice' ? invLink : billLink)(r.ref, r.no) + '<br><span class="small soft">' + esc(r.who) + '</span>'] : []).concat(['<span class="tag">' + esc(r.type) + '</span>', esc(r.title), 'v' + r.version, day(r.on) + ', ' + esc(r.by), '<button data-doc="' + esc(r.id) + '">Download</button>']); }), 'No document yet'); }
+function docTable(rows, names) { return table((names ? ['For'] : []).concat(['Type', 'Title', '#Version', 'Added', '']), rows.map(function (r) { return (names ? [(r.kind === 'invoice' ? invLink : billLink)(r.ref, r.no) + '<br><span class="small soft">' + esc(r.who) + '</span>'] : []).concat(['<span class="tag">' + esc(r.type) + '</span>', esc(r.title), 'v' + r.version, day(r.on) + ', ' + esc(r.by), '<button data-doc="' + esc(r.id) + '">Download</button>']); }), 'No documents uploaded yet'); }
 function docCard(docs) { return docs ? '<section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Documents</h2><button id="up">Upload</button></div>' + docTable(docs) + '</section>' : ''; }
 function docClicks(m, ref) {
   m.querySelectorAll('[data-doc]').forEach(function (b) {
@@ -477,27 +517,27 @@ function docClicks(m, ref) {
     };
   });
   if ($('#up')) $('#up').onclick = function () {
-    ask('Upload a document', [{ k: 'type', t: 'Type', type: 'select', list: ME.lists.docTypes }, { k: 'title', t: 'Title. The same title again becomes the next version' }, { k: 'file', t: 'File: PDF, JPG or PNG, up to 5 MB', type: 'file' }], function (v) {
-      if (v.file.size > 5 * 1024 * 1024) return Promise.reject(new Error('File is too big. Maximum 5 MB'));
-      return new Promise(function (yes, no) { var r = new FileReader(); r.onload = function () { yes({ action: 'docUpload', data: { ref: ref, type: v.type, title: v.title, data: String(r.result).split(',')[1] || '' } }); }; r.onerror = function () { no(new Error('The file could not be read')); }; r.readAsDataURL(v.file); });
+    ask('Upload Document', [{ k: 'type', t: 'Type', type: 'select', list: ME.lists.docTypes }, { k: 'title', t: 'Title (reusing a title creates a new version)' }, { k: 'file', t: 'File: PDF, JPG or PNG, up to 5 MB', type: 'file' }], function (v) {
+      if (v.file.size > 5 * 1024 * 1024) return Promise.reject(new Error('The file exceeds the 5 MB limit'));
+      return new Promise(function (yes, no) { var r = new FileReader(); r.onload = function () { yes({ action: 'docUpload', data: { ref: ref, type: v.type, title: v.title, data: String(r.result).split(',')[1] || '' } }); }; r.onerror = function () { no(new Error('The file could not be read. Please try again')); }; r.readAsDataURL(v.file); });
     }, function (r) { saved(r.version ? 'Uploaded as version ' + r.version : 'Uploaded'); }, 'Upload');
   };
 }
-function drawDocuments(m, d) { m.innerHTML = head('Documents') + '<section class="card"><p class="small soft">To add a file, open its invoice or bill and press Upload.</p>' + docTable(d.rows, true) + '</section>'; docClicks(m); }
+function drawDocuments(m, d) { m.innerHTML = head('Documents') + '<section class="card"><p class="small soft">To add a document, open the related invoice or bill and select Upload.</p>' + docTable(d.rows, true) + '</section>'; docClicks(m); }
 
 function drawUsers(m, d) {
   var names = {}; ME.pagePerms.concat(ME.powerPerms).forEach(function (p) { names[p[0]] = p[1]; });
-  m.innerHTML = head('Users & Permissions', '<button class="main" id="new">Add user</button>') + '<section class="card">' + table(['User ID', 'Name', 'Role', 'Permissions', 'Status', ''], d.rows.map(function (u, i) {
-    return ['<strong>' + esc(u.id) + '</strong>', esc(u.name), esc(u.role), u.role === 'ADMIN' ? 'Everything' : (u.special ? '<span class="tag warn">Chosen by admin</span> ' : '') + (u.perms.length ? u.perms.length + ' allowed' : 'Nothing yet'),
-      (u.locked ? '<span class="tag bad">Locked for a few minutes</span>' : u.active ? '<span class="tag good">Active</span>' : '<span class="tag">Blocked</span>') + (u.start ? ' <span class="tag warn">Password 1234</span>' : ''), '<span class="row"><button data-e="' + i + '">Edit</button><button data-x="' + i + '">Set password</button></span>'];
-  }), 'No users') + '</section>';
-  function show(id, r) { if (!r.password) return saved(); var x = $('#dlg'); x.innerHTML = '<h2>Temporary password for ' + esc(id) + '</h2><p style="font:600 20px monospace">' + esc(r.password) + '</p><p>Give it to the person now. It is not shown again, and must be changed at first login.</p><button class="main">Done</button>'; $('button', x).onclick = function () { x.close(); go('users'); }; x.showModal(); }
+  m.innerHTML = head('Users & Permissions', '<button class="main" id="new">Add User</button>') + '<section class="card">' + table(['User ID', 'Name', 'Role', 'Permissions', 'Status', ''], d.rows.map(function (u, i) {
+    return ['<strong>' + esc(u.id) + '</strong>', esc(u.name), esc(u.role), u.role === 'ADMIN' ? 'Full access' : (u.special ? '<span class="tag warn">Custom</span> ' : '') + (u.perms.length ? u.perms.length + ' allowed' : 'No access assigned'),
+      (u.locked ? '<span class="tag bad">Temporarily locked</span>' : u.active ? '<span class="tag good">Active</span>' : '<span class="tag">Inactive</span>') + (u.start ? ' <span class="tag warn">Default password</span>' : ''), '<span class="row"><button data-e="' + i + '">Edit</button><button data-x="' + i + '">Reset password</button></span>'];
+  }), 'No users found') + '</section>';
+  function show(id, r) { if (!r.password) return saved(); var x = $('#dlg'); x.innerHTML = '<h2>Temporary password for ' + esc(id) + '</h2><p style="font:600 20px monospace">' + esc(r.password) + '</p><p>Please share this password with the user securely. It will not be shown again and must be changed at first sign-in.</p><button class="main">Done</button>'; $('button', x).onclick = function () { x.close(); go('users'); }; x.showModal(); }
   function form(u) {
     var role = u ? u.role : 'STAFF', id = u ? u.id : '';
-    ask(u ? 'Edit ' + u.id : 'Add user', (u ? [] : [{ k: 'id', t: 'User ID (small letters, no space)' }, { k: 'password', t: 'Password, 6 or more characters (empty = random)', opt: 1 }]).concat([
+    ask(u ? 'Edit ' + u.id : 'Add User', (u ? [] : [{ k: 'id', t: 'User ID (lowercase letters, no spaces)' }, { k: 'password', t: 'Password, at least 6 characters (leave blank to generate one)', opt: 1 }]).concat([
       { k: 'name', t: 'Name', v: u ? u.name : '' }, { k: 'role', t: 'Role', type: 'select', list: ME.lists.roles, v: role }, 
-      { k: 'perms', t: 'What this person can open and do', type: 'many', list: ME.pagePerms.concat(ME.powerPerms), v: u ? u.perms : ME.defaults[role] },
-      { k: 'email', t: 'Email (optional)', type: 'email', opt: 1, v: u ? u.email : '' }], u ? [{ k: 'active', t: 'Can log in', type: 'select', v: u.active ? 'yes' : 'no', list: [['yes', 'Yes'], ['no', 'No, blocked']] }] : []),
+      { k: 'perms', t: 'Access and permissions', type: 'many', list: ME.pagePerms.concat(ME.powerPerms), v: u ? u.perms : ME.defaults[role] },
+      { k: 'email', t: 'Email (optional)', type: 'email', opt: 1, v: u ? u.email : '' }], u ? [{ k: 'active', t: 'Account status', type: 'select', v: u.active ? 'yes' : 'no', list: [['yes', 'Yes'], ['no', 'Inactive']] }] : []),
       function (v) { id = u ? u.id : v.id; return { action: 'userSave', data: { isNew: !u, id: id, password: v.password, name: v.name, role: v.role, perms: v.perms, email: v.email, active: v.active === 'yes' } }; }, function (r) { show(id, r); });
     // A new role brings its usual ticks. The admin can then change them.
     var f = $('#dlg form');
@@ -506,19 +546,19 @@ function drawUsers(m, d) {
   }
   $('#new').onclick = function () { form(null); };
   m.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { form(d.rows[b.dataset.e]); }; });
-  m.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { var u = d.rows[b.dataset.x]; ask('Set password for ' + u.id, [{ k: 'password', t: 'New password, 6 or more characters (empty = random)', opt: 1 }], function (v) { return { action: 'userReset', data: { id: u.id, password: v.password } }; }, function (r) { if (u.id === ME.id) return showLogin('Password changed. Log in again.'); show(u.id, r); }, 'Set password'); }; });
+  m.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { var u = d.rows[b.dataset.x]; ask('Reset Password for ' + u.id, [{ k: 'password', t: 'New password, at least 6 characters (leave blank to generate one)', opt: 1 }], function (v) { return { action: 'userReset', data: { id: u.id, password: v.password } }; }, function (r) { if (u.id === ME.id) return showLogin('Password updated. Please sign in again.'); show(u.id, r); }, 'Reset password'); }; });
 }
 
 function drawActivity(m, d) {
-  m.innerHTML = head('Activity Log') + '<section class="card"><p class="soft small">Last 200 entries. Older ones are in the Google Sheet.</p>' + table(['Time', 'User', 'Action', 'Record', 'Detail'], d.rows.map(function (a) { return [esc(a.time), esc(a.user), '<span class="tag">' + esc(a.action.replace(/_/g, ' ').toLowerCase()) + '</span>', esc(a.record), esc(a.detail)]; }), 'No entry yet') + '</section>';
+  m.innerHTML = head('Activity Log') + '<section class="card"><p class="soft small">Showing the latest 200 entries. Earlier records are available in the Google Sheet.</p>' + table(['Time', 'User', 'Action', 'Record', 'Detail'], d.rows.map(function (a) { return [esc(a.time), esc(a.user), '<span class="tag">' + esc(a.action.replace(/_/g, ' ').toLowerCase()) + '</span>', esc(a.record), esc(a.detail)]; }), 'No entries recorded yet') + '</section>';
 }
 function drawSettings(m, d) {
-  var v = d.values, rows = [['Company_Name', 'Company name'], ['Weekly_Off', 'Weekly off, for example Sunday'], ['Final_Approval_Above', 'Second approval for bills above, ₹', 'number'], ['Separate_People', 'Two-person rule: one person cannot enter, verify, approve and pay the same bill', 'select'], ['Auto_Reminder', 'Send payment reminders by email automatically every morning', 'select'], ['Reminder_Before_Days', 'First reminder, days before the due date', 'number'], ['Reminder_Every_Days', 'If late, days between two reminders (3 or more)', 'number'], ['Session_Hours', 'Login stays open, hours (1 to 6)', 'number']];
-  m.innerHTML = head('Settings') + '<div class="two"><section class="card"><h2>Steps</h2>' + table(['Step', 'Flow', 'Working days', ''], d.stages.map(function (s, i) { return ['<strong>' + esc(s.name) + '</strong>', s.flow === 'AR' ? 'Collection' : 'Vendor payment', s.days || (s.flow === 'AR' ? 'By the due date' : 'By the payment date'), s.days ? '<button data-s="' + i + '">Change</button>' : '']; }), '') + '</section><div><section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">General</h2><button class="main" id="edit">Change</button></div>' + facts(rows.map(function (r) { return [r[1], esc(v[r[0]])]; })) + '</section>' +
-    '<section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Holidays</h2><button class="main" id="hol">Add</button></div>' + table(['Date', 'Name', ''], d.holidays.map(function (h) { return [day(h.date), esc(h.name), '<button class="danger" data-h="' + esc(h.date) + '">Remove</button>']; }), 'No holiday added') + '</section></div></div>';
+  var v = d.values, rows = [['Company_Name', 'Company name'], ['Weekly_Off', 'Weekly days off, for example Sunday'], ['Final_Approval_Above', 'Require final approval for bills above, ₹', 'number'], ['Separate_People', 'Segregation of duties: one person cannot enter, verify, approve and pay the same bill', 'select'], ['Auto_Reminder', 'Send payment reminders by email automatically each morning', 'select'], ['Reminder_Before_Days', 'First reminder: days before the due date', 'number'], ['Reminder_Every_Days', 'Overdue invoices: days between reminders (minimum 3)', 'number'], ['Session_Hours', 'Session duration, hours (1 to 6)', 'number']];
+  m.innerHTML = head('Settings') + '<div class="two"><section class="card"><h2>Workflow Stages</h2>' + table(['Stage', 'Flow', 'Working days', ''], d.stages.map(function (s, i) { return ['<strong>' + esc(s.name) + '</strong>', s.flow === 'AR' ? 'Collection' : 'Vendor payment', s.days || (s.flow === 'AR' ? 'On the due date' : 'On the payment date'), s.days ? '<button data-s="' + i + '">Change</button>' : '']; }), '') + '</section><div><section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">General</h2><button class="main" id="edit">Change</button></div>' + facts(rows.map(function (r) { return [r[1], esc(v[r[0]])]; })) + '</section>' +
+    '<section class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Holidays</h2><button class="main" id="hol">Add</button></div>' + table(['Date', 'Name', ''], d.holidays.map(function (h) { return [day(h.date), esc(h.name), '<button class="danger" data-h="' + esc(h.date) + '">Remove</button>']; }), 'No holidays added') + '</section></div></div>';
   $('#edit').onclick = function () { ask('Settings', rows.map(function (r) { return { k: r[0], t: r[1], type: r[2], list: ['Yes', 'No'], v: v[r[0]] === 'None' ? '' : v[r[0]], opt: r[0] === 'Weekly_Off' }; }), function (x) { return { action: 'settingsSave', data: x }; }, function () { call('me').then(function (me) { ME = me; $('#nav b').textContent = me.company; saved(); }).catch(function () { saved(); }); }); };
-  $('#hol').onclick = function () { ask('Add holiday', [{ k: 'date', t: 'Date', type: 'date' }, { k: 'name', t: 'Name' }], function (x) { return { action: 'holidaySave', data: x }; }); };
-  m.querySelectorAll('button[data-h]').forEach(function (b) { b.onclick = function () { quick(b, 'holidaySave', { date: b.dataset.h, remove: true }, 'Removed'); }; });
+  $('#hol').onclick = function () { ask('Add Holiday', [{ k: 'date', t: 'Date', type: 'date' }, { k: 'name', t: 'Name' }], function (x) { return { action: 'holidaySave', data: x }; }); };
+  m.querySelectorAll('button[data-h]').forEach(function (b) { b.onclick = function () { quick(b, 'holidaySave', { date: b.dataset.h, remove: true }, 'Holiday removed'); }; });
   m.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { var s = d.stages[b.dataset.s]; ask(s.name, [{ k: 'days', t: 'Working days', type: 'number', v: s.days }], function (x) { return { action: 'stageSave', data: { stage: s.name, days: x.days } }; }); }; });
 }
 
